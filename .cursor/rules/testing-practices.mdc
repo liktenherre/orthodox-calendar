@@ -1,0 +1,11 @@
+---
+description: Important rules to follow when testing
+globs: *.test.{ts, tsx}
+alwaysApply: false
+---
+##Important rules:
+
+- use `bun run test` to run test
+- avoid testIDs 
+- follow the Testing Library guidelines on testing like a normal user would interact with this component
+- mocking should be done on mainly on data fetching, but not on UI

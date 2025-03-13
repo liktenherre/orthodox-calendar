@@ -1,0 +1,78 @@
+---
+description: this is the description of what we are building for this project
+globs: *
+alwaysApply: false
+---
+# Description
+
+
+Orthodox Daily: A Spiritual Companion App
+
+Orthodox Christians of all experience levels.
+
+Core Calendar Features
+
+Daily View: Saints of the day, fasting guidelines, and feast information beautifully presented
+Monthly View: Color-coded calendar showing feast days, fasting periods, and major celebrations
+Customizable Notifications: Reminders for feast days, fasting periods, or daily readings
+Dual Calendar Support: Toggle between Julian (Old) and Gregorian (New) calendars
+
+Daily Engagement Features
+
+Daily Spiritual Journey
+
+Morning and evening prayers with reminders
+Daily scripture readings with simple commentary for beginners
+Saint of the day with their life story and icon
+Fasting guide with meal suggestions appropriate for the day
+
+
+Prayer Tracker
+
+Set prayer goals (e.g., Morning/Evening prayers, Jesus Prayer count)
+Visual progress tracking with streaks and milestones
+Optional gentle reminders during user-defined prayer times
+
+
+Community Connection
+
+Optional parish integration - see service times for your local parish
+Discussion forum for questions about the faith, organized by topic
+Prayer request sharing (with privacy controls)
+
+
+Learning Elements
+
+"Orthodox Term of the Day" - introduces liturgical and theological terms
+Mini-quizzes about saints, feast days, or Orthodox traditions
+Earn virtual "pilgrim badges" for consistent app usage and learning
+
+
+Personalized Experience
+
+Adjustable content depth - from beginner-friendly to advanced theological insights
+Favorite prayers, saints, and readings collection
+Journal feature for spiritual reflections tied to the liturgical year
+
+
+
+Technical Implementation
+The app would leverage the Orthocal API to provide:
+
+Daily information (using the /api/{cal}/{year}/{month}/{day}/ endpoint)
+Monthly overviews (using the /api/{cal}/{year}/{month}/ endpoint)
+Current day information (using the /api/{cal}/ endpoint)
+Embedded calendars for sharing (using the /api/oembed/calendar/ endpoint)
+
+Would you like me to elaborate on any particular feature, or discuss how we could implement a specific aspect of this app?
+
+## Technologies
+
+- **React Native**: Cross-platform mobile application framework
+- **Expo**: Platform for making universal native apps
+- **TypeScript**: Typed superset of JavaScript
+- **tRPC**: End-to-end typesafe API layer
+- **React Query**: Data fetching and state management
+- **NativeWind/Tailwind CSS**: Utility-first CSS framework for styling
+- **Expo Router**: File-based routing for Expo apps
+- **Jest & Testing library**: integration tests adapted for Expo Router

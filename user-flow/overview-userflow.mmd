@@ -1,0 +1,66 @@
+flowchart TD
+    Start([App Launch]) --> Onboarding
+    Onboarding --> UserPreferences[User Preferences Setup]
+    UserPreferences --> Dashboard
+
+    Dashboard --> CalendarSection[Calendar Section]
+    Dashboard --> DailySection[Daily Section]
+    Dashboard --> PrayerTracker[Prayer Tracker]
+    Dashboard --> Community[Community]
+    Dashboard --> Learn[Learning Section]
+    Dashboard --> Profile[User Profile]
+
+    %% Calendar Section Flow
+    CalendarSection --> DailyView[Daily View]
+    CalendarSection --> MonthlyView[Monthly View]
+    DailyView --> SaintDetails[Saint Details]
+    DailyView --> FastingGuidelines[Fasting Guidelines]
+    DailyView --> FeastInformation[Feast Information]
+    MonthlyView --> SelectDate[Select Date]
+    SelectDate --> DailyView
+
+    %% Daily Section Flow
+    DailySection --> MorningPrayers[Morning Prayers]
+    DailySection --> EveningPrayers[Evening Prayers]
+    DailySection --> DailyScripture[Daily Scripture]
+    DailySection --> SaintOfDay[Saint of the Day]
+    DailySection --> FastingGuide[Fasting Guide]
+    SaintOfDay --> SaintStory[Saint Life Story]
+    FastingGuide --> MealSuggestions[Meal Suggestions]
+
+    %% Prayer Tracker Flow
+    PrayerTracker --> SetGoals[Set Prayer Goals]
+    PrayerTracker --> ViewProgress[View Progress]
+    PrayerTracker --> ConfigureReminders[Configure Reminders]
+    SetGoals --> ViewProgress
+    ViewProgress --> Achievements[View Achievements/Streaks]
+
+    %% Community Flow
+    Community --> ParishInfo[Parish Information]
+    Community --> DiscussionForum[Discussion Forum]
+    Community --> PrayerRequests[Prayer Requests]
+    DiscussionForum --> ViewTopics[View Topics]
+    DiscussionForum --> CreatePost[Create Post]
+    PrayerRequests --> ViewRequests[View Requests]
+    PrayerRequests --> SubmitRequest[Submit Request]
+
+    %% Learning Section Flow
+    Learn --> TermOfDay[Orthodox Term of Day]
+    Learn --> MiniQuizzes[Mini Quizzes]
+    Learn --> PilgrimBadges[Pilgrim Badges]
+    MiniQuizzes --> QuizResults[Quiz Results]
+    MiniQuizzes --> LearnMore[Learn More]
+
+    %% User Profile Flow
+    Profile --> EditPreferences[Edit Preferences]
+    Profile --> Favorites[View Favorites]
+    Profile --> CalendarToggle[Toggle Julian/Gregorian]
+    Profile --> SpiritualJournal[Spiritual Journal]
+    SpiritualJournal --> AddEntry[Add Journal Entry]
+    SpiritualJournal --> ViewEntries[View Past Entries]
+    
+    %% Notifications Flow
+    Notifications[Notification Received] --> NotifAction[Take Action]
+    NotifAction --> DailyView
+    NotifAction --> MorningPrayers
+    NotifAction --> EveningPrayers

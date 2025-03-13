@@ -1,0 +1,15 @@
+flowchart TD
+    EnterTracker[Enter Prayer Tracker] --> ViewGoals[View Current Goals]
+    ViewGoals --> AddGoal[Add New Goal]
+    ViewGoals --> EditGoal[Edit Existing Goal]
+    ViewGoals --> DeleteGoal[Delete Goal]
+    ViewGoals --> RecordPrayer[Record Prayer Session]
+    RecordPrayer --> StartTimer[Start Prayer Timer]
+    RecordPrayer --> ManualEntry[Manual Entry]
+    StartTimer --> CompleteSession[Complete Session]
+    ManualEntry --> CompleteSession
+    CompleteSession --> UpdateStats[Update Statistics]
+    UpdateStats --> CheckMilestone{Milestone Reached?}
+    CheckMilestone -->|Yes| ShowAchievement[Show Achievement]
+    CheckMilestone -->|No| ReturnToTracker[Return to Tracker]
+    ShowAchievement --> ReturnToTracker

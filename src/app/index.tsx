@@ -1,128 +1,136 @@
-import React, { useState, useRef } from "react";
-import { View, SafeAreaView, TouchableOpacity, ScrollView } from "react-native";
-import { H2, P, Small } from "@/components/ui/typography";
-import ChatInterface, {
-  ChatInterfaceRef,
-} from "@/components/tools/ChatInterface";
-import { Card, CardContent } from "@/components/ui/card";
+import React from "react";
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
-import { AiIntentActionView } from "~/modules/ai-intent-action";
+import { useFocusEffect } from "@react-navigation/native";
 
-// Available AI models
-const AI_MODELS = [
-  { id: "claude", name: "Claude" },
-  { id: "gpt4", name: "GPT-4" },
-  { id: "gemini", name: "Gemini" },
-];
+// Placeholder data - we'll connect this to the real API later
+const SAINT_OF_DAY = "St. Elizabeth the New Martyr";
+const DATE_INFO = "November 17th";
+const FASTING_INFO = "Today is a fast-free day";
 
-// Example prompts
-const EXAMPLE_PROMPTS = [
-  "What can you help me with?",
-  "Write a short story about a robot learning to paint.",
-  "Explain quantum computing in simple terms.",
-  "Help me debug a React component that's not rendering correctly.",
-];
-
-const ChatScreen = () => {
-  const [selectedModel, setSelectedModel] = useState(AI_MODELS[0]);
-  const [showModelSelector, setShowModelSelector] = useState(false);
-  const [showExamples, setShowExamples] = useState(true);
-  const chatRef = useRef<ChatInterfaceRef>(null);
-
-  const handleSendMessage = (message: string) => {
-    // In a real implementation, this would send the message to the AI backend
-    console.log(`Message sent to ${selectedModel.name}:`, message);
-    // Hide examples after first message
-    setShowExamples(false);
+const TodayScreen = () => {
+  // This would eventually fetch data from the Orthocal API
+  const fetchDailyData = () => {
+    // placeholder for API call
+    console.log("Fetching daily data...");
   };
 
-  const handleSelectModel = (model: (typeof AI_MODELS)[0]) => {
-    setSelectedModel(model);
-    setShowModelSelector(false);
-  };
-
-  const handleExamplePrompt = (prompt: string) => {
-    if (chatRef.current) {
-      chatRef.current.sendMessage(prompt);
-      setShowExamples(false);
-    }
-  };
+  useFocusEffect(
+    React.useCallback(() => {
+      fetchDailyData();
+    }, [])
+  );
 
   return (
-    <SafeAreaView className="flex-1 bg-background">
-      <View className="flex-1">
-        {/* Header */}
-        <View className="p-4 border-b border-border flex-row justify-between items-center">
-          <H2 className="text-xl border-none pb-0">AI Assistant</H2>
-          <TouchableOpacity
-            onPress={() => setShowModelSelector(!showModelSelector)}
-            className="flex-row items-center"
-          >
-            <Small className="mr-1 text-primary">{selectedModel.name}</Small>
-            <Ionicons
-              name={showModelSelector ? "chevron-up" : "chevron-down"}
-              size={16}
-              color="#0284c7"
-            />
-          </TouchableOpacity>
+    <ScrollView className="flex-1 bg-white">
+      {/* Header section with gradient background */}
+      <LinearGradient
+        colors={["#6366f1", "#8b5cf6"]}
+        className="pt-6 pb-8 px-4 rounded-b-3xl"
+      >
+        <View className="items-center">
+          <Text className="text-white text-lg font-semibold mb-1">
+            Today is {DATE_INFO}
+          </Text>
+          <Text className="text-white text-2xl font-bold mb-2">
+            {SAINT_OF_DAY}
+          </Text>
+          <Text className="text-white text-base opacity-80">
+            {FASTING_INFO}
+          </Text>
+        </View>
+      </LinearGradient>
+
+      {/* Daily sections */}
+      <View className="p-4">
+        {/* Daily Reading Section */}
+        <View className="bg-gray-50 rounded-xl p-4 mb-4 shadow-sm">
+          <View className="flex-row justify-between items-center mb-3">
+            <Text className="text-xl font-bold">Daily Reading</Text>
+            <TouchableOpacity>
+              <Ionicons
+                name="arrow-forward-circle-outline"
+                size={24}
+                color="#6366f1"
+              />
+            </TouchableOpacity>
+          </View>
+          <Text className="text-gray-700 mb-2">
+            "Behold, I send My messenger before Your face, Who will prepare Your
+            way before You."
+          </Text>
+          <Text className="text-gray-500 italic">Mark 1:2</Text>
         </View>
 
-        {/* Model selector dropdown */}
-        {showModelSelector && (
-          <View className="border-b border-border bg-card shadow-sm">
-            {AI_MODELS.map((model) => (
-              <TouchableOpacity
-                key={model.id}
-                onPress={() => handleSelectModel(model)}
-                className={`p-3 ${
-                  selectedModel.id === model.id ? "bg-muted" : ""
-                }`}
-              >
-                <P>{model.name}</P>
-              </TouchableOpacity>
-            ))}
+        {/* Saint of the Day Section */}
+        <View className="bg-gray-50 rounded-xl p-4 mb-4 shadow-sm">
+          <View className="flex-row justify-between items-center mb-3">
+            <Text className="text-xl font-bold">Saint of the Day</Text>
+            <TouchableOpacity>
+              <Ionicons
+                name="arrow-forward-circle-outline"
+                size={24}
+                color="#6366f1"
+              />
+            </TouchableOpacity>
           </View>
-        )}
-        <AiIntentActionView
-          url="https://www.google.com"
-          onLoad={() => {}}
-          style={{
-            width: 100,
-            height: 100,
-            backgroundColor: "red",
-          }}
-        />
-        {/* Example prompts - shown only when chat is empty */}
-        {showExamples && (
-          <View className="px-4 py-3">
-            <Small className="text-muted-foreground mb-2">Try asking:</Small>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              {EXAMPLE_PROMPTS.map((prompt, index) => (
-                <TouchableOpacity
-                  key={index}
-                  onPress={() => handleExamplePrompt(prompt)}
-                  className="mr-2"
-                >
-                  <Card className="bg-muted">
-                    <CardContent className="py-2 px-3">
-                      <Small className="text-foreground">{prompt}</Small>
-                    </CardContent>
-                  </Card>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-          </View>
-        )}
+          <Text className="text-gray-700">
+            St. Elizabeth the New Martyr was a German princess who married into
+            the Russian royal family. After her husband was assassinated, she
+            became a nun and founded a convent dedicated to mercy and service.
+          </Text>
+        </View>
 
-        {/* Chat interface */}
-        <ChatInterface
-          ref={chatRef}
-          onSendMessage={handleSendMessage}
-          aiModel={selectedModel.name}
-        />
+        {/* Fasting Guidelines Section */}
+        <View className="bg-gray-50 rounded-xl p-4 mb-4 shadow-sm">
+          <View className="flex-row justify-between items-center mb-3">
+            <Text className="text-xl font-bold">Fasting Guidelines</Text>
+            <TouchableOpacity>
+              <Ionicons
+                name="arrow-forward-circle-outline"
+                size={24}
+                color="#6366f1"
+              />
+            </TouchableOpacity>
+          </View>
+          <Text className="text-gray-700">
+            Today is a fast-free day. All foods are permitted.
+          </Text>
+        </View>
+
+        {/* Prayer Section */}
+        <View className="bg-gray-50 rounded-xl p-4 mb-4 shadow-sm">
+          <View className="flex-row justify-between items-center mb-3">
+            <Text className="text-xl font-bold">Daily Prayer</Text>
+            <TouchableOpacity>
+              <Ionicons
+                name="arrow-forward-circle-outline"
+                size={24}
+                color="#6366f1"
+              />
+            </TouchableOpacity>
+          </View>
+          <TouchableOpacity className="bg-indigo-100 p-3 rounded-lg flex-row items-center justify-center">
+            <Ionicons
+              name="play-circle-outline"
+              size={20}
+              color="#6366f1"
+              style={{ marginRight: 8 }}
+            />
+            <Text className="text-indigo-700 font-medium">Morning Prayers</Text>
+          </TouchableOpacity>
+        </View>
       </View>
-    </SafeAreaView>
+    </ScrollView>
   );
 };
 
-export default ChatScreen;
+export default TodayScreen;

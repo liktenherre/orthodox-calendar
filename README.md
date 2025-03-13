@@ -19,7 +19,7 @@ Follow these steps to set up the project locally:
 
    ```bash
    git clone <repository-url>
-   cd langchain-chat
+   cd orthodox-calendar
    ```
 
 2. **Install dependencies**

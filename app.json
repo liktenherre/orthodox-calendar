@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "langchain-chat",
-    "slug": "langchain-chat",
+    "name": "orthodox-calendar",
+    "slug": "orthodox-calendar",
     "newArchEnabled": true,
-    "scheme": "com.ludwigw.langchainchat",
+    "scheme": "com.ludwigw.orthodoxcalendar",
     "userInterfaceStyle": "automatic",
     "orientation": "portrait",
     "version": "0.0.1",
@@ -15,7 +15,7 @@
       [
         "expo-router",
         {
-          "origin": "https://langchain-chat.vercel.app"
+          "origin": "https://orthodox-calendar.vercel.app"
         }
       ],
       [
@@ -31,10 +31,10 @@
       "typedRoutes": true
     },
     "android": {
-      "package": "com.ludwigw.langchainchat"
+      "package": "com.ludwigw.orthodoxcalendar"
     },
     "ios": {
-      "bundleIdentifier": "com.ludwigw.langchainchat"
+      "bundleIdentifier": "com.ludwigw.orthodoxcalendar"
     }
   }
 }

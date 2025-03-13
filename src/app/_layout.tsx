@@ -1,40 +1,87 @@
-import Providers from "@/providers";
-import { Stack } from "expo-router";
-import { NativeStackNavigationOptions } from "@react-navigation/native-stack";
+import { useEffect } from "react";
+import { Platform, SafeAreaView, View } from "react-native";
+import { Tabs } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import "../global.css";
-import { Platform, View } from "react-native";
-import { overrideFetchImplementation } from "@langchain/langgraph-sdk";
-import { customFetch } from "@/lib/utils";
+import Providers from "@/providers";
 
-overrideFetchImplementation(customFetch as unknown as typeof globalThis.fetch);
+// Colors based on the Byzantine/Orthodox theme
+const PRIMARY_COLOR = "#6366f1"; // A rich purple color
 
-export default function Layout() {
+export default function RootLayout() {
   return (
-    <Providers>
-      <View className="flex-1 container max-w-screen-lg mx-auto ">
-        <Stack>
-          <Stack.Screen
-            name="index"
+    <SafeAreaProvider>
+      <Providers>
+        <Tabs
+          screenOptions={{
+            tabBarActiveTintColor: PRIMARY_COLOR,
+            tabBarStyle: {
+              borderTopWidth: 1,
+              borderTopColor: "#e5e7eb",
+              elevation: 0,
+              paddingBottom: 8,
+              paddingTop: 8,
+            },
+            headerStyle: {
+              elevation: 0,
+              shadowOpacity: 0,
+              borderBottomWidth: 0,
+            },
+            headerTitleStyle: {
+              fontFamily: "serif", // Byzantine-inspired font styling
+              fontSize: 20,
+            },
+          }}
+        >
+          <Tabs.Screen
+            name="index" // This maps to src/app/index.tsx
             options={{
-              ...commonOptions,
-              title: "Chat",
+              title: "Today",
+              tabBarIcon: ({ color, size }) => (
+                <Ionicons name="today-outline" size={size} color={color} />
+              ),
+              headerTitle: "Orthodox Daily",
             }}
           />
-        </Stack>
-      </View>
-    </Providers>
+          <Tabs.Screen
+            name="calendar" // This will map to src/app/calendar.tsx
+            options={{
+              title: "Calendar",
+              tabBarIcon: ({ color, size }) => (
+                <Ionicons name="calendar-outline" size={size} color={color} />
+              ),
+            }}
+          />
+          <Tabs.Screen
+            name="prayer" // This will map to src/app/prayer.tsx
+            options={{
+              title: "Prayer",
+              tabBarIcon: ({ color, size }) => (
+                <Ionicons name="book-outline" size={size} color={color} />
+              ),
+            }}
+          />
+          <Tabs.Screen
+            name="community" // This will map to src/app/community.tsx
+            options={{
+              title: "Community",
+              tabBarIcon: ({ color, size }) => (
+                <Ionicons name="people-outline" size={size} color={color} />
+              ),
+            }}
+          />
+          <Tabs.Screen
+            name="profile" // This will map to src/app/profile.tsx
+            options={{
+              title: "Profile",
+              tabBarIcon: ({ color, size }) => (
+                <Ionicons name="person-outline" size={size} color={color} />
+              ),
+            }}
+          />
+        </Tabs>
+      </Providers>
+    </SafeAreaProvider>
   );
 }
-
-const commonOptions: NativeStackNavigationOptions =
-  Platform.OS === "ios"
-    ? {
-        headerTintColor: "black",
-        title: "",
-        headerBlurEffect: "regular",
-        headerTransparent: true,
-      }
-    : {
-        headerTintColor: "black",
-        title: "",
-      };

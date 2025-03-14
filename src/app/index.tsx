@@ -12,8 +12,11 @@ import { useFocusEffect } from "@react-navigation/native";
 import { trpc } from "@/utils/trpc";
 import { format } from "date-fns";
 import { DaySchema } from "@/types/orthocal-api";
+import { useThemeColors } from "@/utils/useThemeColors";
 
 const TodayScreen = () => {
+  const colors = useThemeColors();
+
   // Default to gregorian calendar, can be changed in settings
   const [calendarType, setCalendarType] = useState<"gregorian" | "julian">(
     "gregorian"
@@ -89,20 +92,20 @@ const TodayScreen = () => {
   const allSaints = getAllSaints(todayData);
 
   return (
-    <ScrollView className="flex-1 bg-white">
+    <ScrollView className="flex-1 bg-background">
       {/* Header section with gradient background */}
       <LinearGradient
-        colors={["#6366f1", "#8b5cf6"]}
+        colors={[colors.primary, colors.accent]}
         className="pt-6 pb-8 px-4 rounded-b-3xl"
       >
         <View className="items-center">
-          <Text className="text-white text-lg font-semibold mb-1">
+          <Text className="text-primary-foreground text-lg font-semibold mb-1">
             Today is {formatDate(todayData)}
           </Text>
-          <Text className="text-white text-2xl font-bold mb-2">
+          <Text className="text-primary-foreground text-2xl font-bold mb-2">
             {todayData?.summary_title || getSaintOfDay(todayData)}
           </Text>
-          <Text className="text-white text-base opacity-80">
+          <Text className="text-primary-foreground text-base opacity-80">
             {getFastingInfo(todayData)}
           </Text>
         </View>
@@ -112,33 +115,35 @@ const TodayScreen = () => {
       <View className="p-4">
         {/* Daily Reading Section */}
         {mainReading && (
-          <View className="bg-gray-50 rounded-xl p-4 mb-4 shadow-sm">
+          <View className="bg-muted rounded-xl p-4 mb-4 shadow-sm">
             <View className="flex-row justify-between items-center mb-3">
-              <Text className="text-xl font-bold">Daily Reading</Text>
+              <Text className="text-xl font-bold text-foreground">
+                Daily Reading
+              </Text>
               <TouchableOpacity>
                 <Ionicons
                   name="arrow-forward-circle-outline"
                   size={24}
-                  color="#6366f1"
+                  color={colors.primary}
                 />
               </TouchableOpacity>
             </View>
             {mainReading.passage && mainReading.passage.length > 0 ? (
               <>
-                <Text className="text-gray-700 mb-2">
+                <Text className="text-foreground mb-2">
                   "{mainReading.passage[0].content}"
                   {mainReading.passage.length > 1 && "..."}
                 </Text>
-                <Text className="text-gray-500 italic">
+                <Text className="text-muted-foreground italic">
                   {mainReading.display}
                 </Text>
               </>
             ) : (
               <>
-                <Text className="text-gray-700 mb-2">
+                <Text className="text-foreground mb-2">
                   {mainReading.description || mainReading.display}
                 </Text>
-                <Text className="text-gray-500 italic">
+                <Text className="text-muted-foreground italic">
                   {mainReading.display}
                 </Text>
               </>
@@ -147,92 +152,100 @@ const TodayScreen = () => {
         )}
 
         {/* Saint of the Day Section */}
-        <View className="bg-gray-50 rounded-xl p-4 mb-4 shadow-sm">
+        <View className="bg-muted rounded-xl p-4 mb-4 shadow-sm">
           <View className="flex-row justify-between items-center mb-3">
-            <Text className="text-xl font-bold">Saint of the Day</Text>
+            <Text className="text-xl font-bold text-foreground">
+              Saint of the Day
+            </Text>
             <TouchableOpacity>
               <Ionicons
                 name="arrow-forward-circle-outline"
                 size={24}
-                color="#6366f1"
+                color={colors.primary}
               />
             </TouchableOpacity>
           </View>
 
           {todayData?.saints && todayData.saints.length > 0 ? (
-            <Text className="text-gray-700">
+            <Text className="text-foreground">
               {getSaintOfDay(todayData)}
               {todayData.stories && todayData.stories.length > 0 ? (
-                <Text className="text-gray-600">
+                <Text className="text-muted-foreground">
                   {"\n\n"}Tap to read the full story.
                 </Text>
               ) : null}
             </Text>
           ) : (
-            <Text className="text-gray-700">
+            <Text className="text-foreground">
               No saint information available for today.
             </Text>
           )}
         </View>
 
         {/* Fasting Guidelines Section */}
-        <View className="bg-gray-50 rounded-xl p-4 mb-4 shadow-sm">
+        <View className="bg-muted rounded-xl p-4 mb-4 shadow-sm">
           <View className="flex-row justify-between items-center mb-3">
-            <Text className="text-xl font-bold">Fasting Guidelines</Text>
+            <Text className="text-xl font-bold text-foreground">
+              Fasting Guidelines
+            </Text>
             <TouchableOpacity>
               <Ionicons
                 name="arrow-forward-circle-outline"
                 size={24}
-                color="#6366f1"
+                color={colors.primary}
               />
             </TouchableOpacity>
           </View>
-          <Text className="text-gray-700">{getFastingInfo(todayData)}</Text>
+          <Text className="text-foreground">{getFastingInfo(todayData)}</Text>
         </View>
 
         {/* Prayer Section */}
-        <View className="bg-gray-50 rounded-xl p-4 mb-4 shadow-sm">
+        <View className="bg-muted rounded-xl p-4 mb-4 shadow-sm">
           <View className="flex-row justify-between items-center mb-3">
-            <Text className="text-xl font-bold">Daily Prayer</Text>
+            <Text className="text-xl font-bold text-foreground">
+              Daily Prayer
+            </Text>
             <TouchableOpacity>
               <Ionicons
                 name="arrow-forward-circle-outline"
                 size={24}
-                color="#6366f1"
+                color={colors.primary}
               />
             </TouchableOpacity>
           </View>
-          <TouchableOpacity className="bg-indigo-100 p-3 rounded-lg flex-row items-center justify-center">
+          <TouchableOpacity className="bg-secondary p-3 rounded-lg flex-row items-center justify-center">
             <Ionicons
               name="play-circle-outline"
               size={20}
-              color="#6366f1"
+              color={colors.primary}
               style={{ marginRight: 8 }}
             />
-            <Text className="text-indigo-700 font-medium">Morning Prayers</Text>
+            <Text className="text-primary font-medium">Morning Prayers</Text>
           </TouchableOpacity>
         </View>
 
         {/* Feast Information (if applicable) */}
         {todayData?.feasts && todayData.feasts.length > 0 && (
-          <View className="bg-gray-50 rounded-xl p-4 mb-4 shadow-sm">
+          <View className="bg-muted rounded-xl p-4 mb-4 shadow-sm">
             <View className="flex-row justify-between items-center mb-3">
-              <Text className="text-xl font-bold">Feast Day</Text>
+              <Text className="text-xl font-bold text-foreground">
+                Feast Day
+              </Text>
               <TouchableOpacity>
                 <Ionicons
                   name="arrow-forward-circle-outline"
                   size={24}
-                  color="#6366f1"
+                  color={colors.primary}
                 />
               </TouchableOpacity>
             </View>
             <View>
               {todayData.feasts.map((feast, index) => (
-                <Text key={index} className="text-gray-700 mb-1">
+                <Text key={index} className="text-foreground mb-1">
                   • {feast}
                 </Text>
               ))}
-              <Text className="text-gray-500 mt-2 italic">
+              <Text className="text-muted-foreground mt-2 italic">
                 Feast Level: {todayData.feast_level_description}
               </Text>
             </View>

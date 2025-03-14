@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { useThemeColors } from "@/utils/useThemeColors";
 
 // Placeholder prayer data
 const PRAYER_GOALS = [
@@ -26,47 +27,63 @@ const QUICK_PRAYERS = [
 ];
 
 const PrayerScreen = () => {
+  const colors = useThemeColors();
+
   return (
-    <ScrollView className="flex-1 bg-white">
+    <ScrollView className="flex-1 bg-background">
       {/* Header */}
       <LinearGradient
-        colors={["#6366f1", "#8b5cf6"]}
+        colors={[colors.primary, colors.accent]}
         className="pt-6 pb-8 px-4 rounded-b-3xl mb-4"
       >
         <View className="items-center">
-          <Text className="text-white text-lg font-semibold mb-1">
+          <Text className="text-primary-foreground text-lg font-semibold mb-1">
             Prayer Tracker
           </Text>
-          <Text className="text-white text-3xl font-bold mb-2">5</Text>
-          <Text className="text-white text-base opacity-80">Day streak</Text>
+          <Text className="text-primary-foreground text-3xl font-bold mb-2">
+            5
+          </Text>
+          <Text className="text-primary-foreground text-base opacity-80">
+            Day streak
+          </Text>
         </View>
       </LinearGradient>
 
       {/* Prayer Goals Section */}
       <View className="px-4 mb-6">
         <View className="flex-row justify-between items-center mb-4">
-          <Text className="text-xl font-bold">Prayer Goals</Text>
+          <Text className="text-xl font-bold text-foreground">
+            Prayer Goals
+          </Text>
           <TouchableOpacity>
             <View className="flex-row items-center">
-              <Text className="text-indigo-600 mr-1">Add New</Text>
-              <Ionicons name="add-circle-outline" size={20} color="#6366f1" />
+              <Text className="text-primary mr-1">Add New</Text>
+              <Ionicons
+                name="add-circle-outline"
+                size={20}
+                color={colors.primary}
+              />
             </View>
           </TouchableOpacity>
         </View>
 
         {PRAYER_GOALS.map((prayer) => (
           <TouchableOpacity key={prayer.id} className="mb-3">
-            <View className="bg-gray-50 p-3 rounded-xl flex-row justify-between items-center">
+            <View className="bg-muted p-3 rounded-xl flex-row justify-between items-center">
               <View>
-                <Text className="font-semibold text-base">{prayer.name}</Text>
-                <Text className="text-gray-500 text-sm">
+                <Text className="font-semibold text-base text-foreground">
+                  {prayer.name}
+                </Text>
+                <Text className="text-muted-foreground text-sm">
                   Goal: {prayer.goal}
                 </Text>
               </View>
               <View className="flex-row items-center">
                 <View className="mr-3">
-                  <Text className="text-gray-500 text-xs">Streak</Text>
-                  <Text className="font-bold text-center">{prayer.streak}</Text>
+                  <Text className="text-muted-foreground text-xs">Streak</Text>
+                  <Text className="font-bold text-center text-foreground">
+                    {prayer.streak}
+                  </Text>
                 </View>
                 <TouchableOpacity>
                   {prayer.completed ? (
@@ -78,11 +95,11 @@ const PrayerScreen = () => {
                       />
                     </View>
                   ) : (
-                    <View className="bg-gray-200 p-2 rounded-full">
+                    <View className="bg-secondary p-2 rounded-full">
                       <Ionicons
                         name="checkmark-circle-outline"
                         size={24}
-                        color="#6366f1"
+                        color={colors.primary}
                       />
                     </View>
                   )}
@@ -95,22 +112,26 @@ const PrayerScreen = () => {
 
       {/* Quick Prayers Section */}
       <View className="px-4 mb-6">
-        <Text className="text-xl font-bold mb-4">Quick Prayers</Text>
+        <Text className="text-xl font-bold mb-4 text-foreground">
+          Quick Prayers
+        </Text>
         <View className="flex-row flex-wrap">
           {QUICK_PRAYERS.map((prayer) => (
             <TouchableOpacity
               key={prayer.id}
-              className="bg-indigo-50 rounded-xl p-3 mr-2 mb-2 w-[48%]"
+              className="bg-secondary rounded-xl p-3 mr-2 mb-2 w-[48%]"
             >
               <View className="flex-row justify-between items-center">
-                <Text className="font-medium">{prayer.title}</Text>
+                <Text className="font-medium text-foreground">
+                  {prayer.title}
+                </Text>
                 <Ionicons
                   name="play-circle-outline"
                   size={20}
-                  color="#6366f1"
+                  color={colors.primary}
                 />
               </View>
-              <Text className="text-gray-500 text-xs mt-1">
+              <Text className="text-muted-foreground text-xs mt-1">
                 {prayer.duration}
               </Text>
             </TouchableOpacity>
@@ -120,11 +141,15 @@ const PrayerScreen = () => {
 
       {/* Prayer Timer */}
       <View className="px-4 mb-6">
-        <Text className="text-xl font-bold mb-4">Prayer Timer</Text>
-        <TouchableOpacity className="bg-indigo-600 p-4 rounded-xl items-center">
+        <Text className="text-xl font-bold mb-4 text-foreground">
+          Prayer Timer
+        </Text>
+        <TouchableOpacity className="bg-primary p-4 rounded-xl items-center">
           <Ionicons name="timer-outline" size={32} color="white" />
-          <Text className="text-white font-bold mt-2">Start Timer</Text>
-          <Text className="text-indigo-200 text-xs mt-1">
+          <Text className="text-primary-foreground font-bold mt-2">
+            Start Timer
+          </Text>
+          <Text className="text-primary-foreground opacity-80 text-xs mt-1">
             Track your prayer time
           </Text>
         </TouchableOpacity>

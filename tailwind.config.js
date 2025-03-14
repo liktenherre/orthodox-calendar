@@ -41,6 +41,25 @@ module.exports = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+
+        // Calendar specific colors for Orthodox Daily App
+        calendar: {
+          feast: "hsl(var(--feast-day))",
+          "major-feast": "hsl(var(--major-feast))",
+          fast: "hsl(var(--fast-day))",
+          "strict-fast": "hsl(var(--strict-fast))",
+        },
+
+        // Byzantine gold color
+        "byzantine-gold": "hsl(var(--byzantine-gold))",
+      },
+
+      // Gradient presets for the app
+      backgroundImage: {
+        "primary-gradient":
+          "linear-gradient(to bottom right, hsl(var(--primary)), hsl(var(--accent)))",
+        "header-gradient":
+          "linear-gradient(to bottom, hsl(var(--primary)), hsl(var(--accent)))",
       },
     },
   },

@@ -5,25 +5,31 @@ import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import "../global.css";
 import Providers from "@/providers";
+import { useThemeColors } from "@/utils/useThemeColors";
 
 // Colors based on the Byzantine/Orthodox theme
 const PRIMARY_COLOR = "#6366f1"; // A rich purple color
 
 export default function RootLayout() {
+  const colors = useThemeColors();
+
   return (
     <SafeAreaProvider>
       <Providers>
         <Tabs
           screenOptions={{
-            tabBarActiveTintColor: PRIMARY_COLOR,
+            tabBarActiveTintColor: colors.primary,
+            tabBarInactiveTintColor: colors.mutedForeground,
             tabBarStyle: {
               borderTopWidth: 1,
-              borderTopColor: "#e5e7eb",
+              borderTopColor: colors.border,
+              backgroundColor: colors.background,
               elevation: 0,
               paddingBottom: 8,
               paddingTop: 8,
             },
             headerStyle: {
+              backgroundColor: colors.background,
               elevation: 0,
               shadowOpacity: 0,
               borderBottomWidth: 0,
@@ -31,6 +37,7 @@ export default function RootLayout() {
             headerTitleStyle: {
               fontFamily: "serif", // Byzantine-inspired font styling
               fontSize: 20,
+              color: colors.foreground,
             },
           }}
         >

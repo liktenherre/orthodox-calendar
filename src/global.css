@@ -5,56 +5,95 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 246 83% 20%;
+    --foreground: 240 33% 15%;
     --card: 0 0% 100%;
-    --card-foreground: 246 83% 20%;
+    --card-foreground: 240 33% 15%;
     --popover: 0 0% 100%;
-    --popover-foreground: 246 83% 20%;
-    --primary: 244 76% 58%; /* Indigo-500 (#6366f1) */
+    --popover-foreground: 240 33% 15%;
+
+    /* Indigo primary color */
+    --primary: 244 76% 58%; /* #6366f1 - Indigo 500 */
     --primary-foreground: 0 0% 100%;
-    --secondary: 244 76% 95%;
-    --secondary-foreground: 246 83% 20%;
-    --muted: 244 76% 97%;
-    --muted-foreground: 244 30% 40%;
-    --accent: 244 76% 58%;
+
+    /* Purple for accents */
+    --accent: 260 84% 63%; /* #8b5cf6 - Purple 500 */
     --accent-foreground: 0 0% 100%;
+
+    /* Secondary colors */
+    --secondary: 244 76% 95%;
+    --secondary-foreground: 240 33% 15%;
+
+    /* Other UI colors */
+    --muted: 244 76% 97%;
+    --muted-foreground: 240 33% 40%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
     --border: 244 76% 90%;
     --input: 244 76% 90%;
     --ring: 244 76% 58%;
+
+    /* Calendar specific colors */
+    --feast-day: 210 100% 85%; /* Light blue for feast days */
+    --major-feast: 0 100% 90%; /* Light red for major feast days */
+    --fast-day: 260 84% 85%; /* Light purple for fast days */
+    --strict-fast: 0 70% 85%; /* Lighter red for strict fast days */
+
+    /* Rich Byzantine gold accent */
+    --byzantine-gold: 43 100% 60%; /* #f59e0b - Amber 500 */
+
     --radius: 0.5rem;
+
+    /* Chart colors */
     --chart-1: 244 76% 58%;
-    --chart-2: 244 76% 68%;
-    --chart-3: 244 76% 48%;
-    --chart-4: 244 76% 78%;
-    --chart-5: 244 76% 38%;
+    --chart-2: 260 84% 63%;
+    --chart-3: 43 100% 60%;
+    --chart-4: 0 84% 60%;
+    --chart-5: 220 100% 60%;
   }
 
   .dark {
-    --background: 246 83% 15%; /* Indigo-900 (#312e81) */
-    --foreground: 244 76% 95%;
-    --card: 246 83% 12%;
-    --card-foreground: 244 76% 95%;
-    --popover: 246 83% 12%;
-    --popover-foreground: 244 76% 95%;
+    --background: 240 33% 15%;
+    --foreground: 210 20% 98%;
+    --card: 240 33% 12%;
+    --card-foreground: 210 20% 98%;
+    --popover: 240 33% 12%;
+    --popover-foreground: 210 20% 98%;
+
+    /* Indigo primary in dark mode */
     --primary: 244 76% 58%;
-    --primary-foreground: 246 83% 15%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Purple accent in dark mode */
+    --accent: 260 84% 63%;
+    --accent-foreground: 0 0% 100%;
+
+    /* Secondary colors in dark mode */
     --secondary: 244 76% 25%;
-    --secondary-foreground: 244 76% 95%;
-    --muted: 246 83% 20%;
-    --muted-foreground: 244 30% 70%;
-    --accent: 244 76% 58%;
-    --accent-foreground: 244 76% 95%;
+    --secondary-foreground: 210 20% 98%;
+
+    /* Other UI colors in dark mode */
+    --muted: 240 33% 20%;
+    --muted-foreground: 240 33% 70%;
     --destructive: 0 84% 50%;
     --destructive-foreground: 0 0% 98%;
-    --border: 246 83% 20%;
-    --input: 246 83% 20%;
+    --border: 240 33% 20%;
+    --input: 240 33% 20%;
     --ring: 244 76% 58%;
+
+    /* Calendar colors in dark mode */
+    --feast-day: 210 100% 30%;
+    --major-feast: 0 100% 30%;
+    --fast-day: 260 84% 30%;
+    --strict-fast: 0 70% 30%;
+
+    /* Byzantine gold in dark mode */
+    --byzantine-gold: 43 100% 50%;
+
+    /* Chart colors */
     --chart-1: 244 76% 58%;
-    --chart-2: 244 76% 68%;
-    --chart-3: 244 76% 48%;
-    --chart-4: 244 76% 78%;
-    --chart-5: 244 76% 38%;
+    --chart-2: 260 84% 63%;
+    --chart-3: 43 100% 60%;
+    --chart-4: 0 84% 60%;
+    --chart-5: 220 100% 60%;
   }
 }

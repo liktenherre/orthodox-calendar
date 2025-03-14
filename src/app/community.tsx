@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity, ScrollView, Image } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useThemeColors } from "@/utils/useThemeColors";
 
 // Placeholder data
 const DISCUSSION_TOPICS = [
@@ -62,36 +63,46 @@ const PARISH_INFO = {
 };
 
 const CommunityScreen = () => {
+  const colors = useThemeColors();
+
   return (
-    <ScrollView className="flex-1 bg-white">
+    <ScrollView className="flex-1 bg-background">
       {/* Parish Information */}
-      <View className="bg-indigo-50 p-4 mb-4">
+      <View className="bg-secondary p-4 mb-4">
         <View className="flex-row justify-between items-center mb-2">
-          <Text className="text-xl font-bold">Your Parish</Text>
+          <Text className="text-xl font-bold text-foreground">Your Parish</Text>
           <TouchableOpacity>
-            <Ionicons name="settings-outline" size={20} color="#6366f1" />
+            <Ionicons
+              name="settings-outline"
+              size={20}
+              color={colors.primary}
+            />
           </TouchableOpacity>
         </View>
-        <View className="bg-white rounded-xl p-4 shadow-sm">
-          <Text className="font-bold text-lg">{PARISH_INFO.name}</Text>
-          <Text className="text-gray-600 mb-2">{PARISH_INFO.address}</Text>
+        <View className="bg-background rounded-xl p-4 shadow-sm">
+          <Text className="font-bold text-lg text-foreground">
+            {PARISH_INFO.name}
+          </Text>
+          <Text className="text-muted-foreground mb-2">
+            {PARISH_INFO.address}
+          </Text>
           <View className="flex-row items-center mb-1">
             <Ionicons
               name="time-outline"
               size={16}
-              color="#6366f1"
+              color={colors.primary}
               style={{ marginRight: 4 }}
             />
-            <Text className="text-gray-700">{PARISH_INFO.service}</Text>
+            <Text className="text-foreground">{PARISH_INFO.service}</Text>
           </View>
           <View className="flex-row items-center">
             <Ionicons
               name="calendar-outline"
               size={16}
-              color="#6366f1"
+              color={colors.primary}
               style={{ marginRight: 4 }}
             />
-            <Text className="text-gray-700">{PARISH_INFO.nextEvent}</Text>
+            <Text className="text-foreground">{PARISH_INFO.nextEvent}</Text>
           </View>
         </View>
       </View>
@@ -99,34 +110,42 @@ const CommunityScreen = () => {
       {/* Discussion Forum */}
       <View className="px-4 mb-6">
         <View className="flex-row justify-between items-center mb-3">
-          <Text className="text-xl font-bold">Discussion Forum</Text>
+          <Text className="text-xl font-bold text-foreground">
+            Discussion Forum
+          </Text>
           <TouchableOpacity>
             <View className="flex-row items-center">
-              <Text className="text-indigo-600 mr-1">View All</Text>
-              <Ionicons name="chevron-forward" size={16} color="#6366f1" />
+              <Text className="text-primary mr-1">View All</Text>
+              <Ionicons
+                name="chevron-forward"
+                size={16}
+                color={colors.primary}
+              />
             </View>
           </TouchableOpacity>
         </View>
 
         {DISCUSSION_TOPICS.map((topic) => (
           <TouchableOpacity key={topic.id} className="mb-3">
-            <View className="bg-gray-50 p-3 rounded-xl">
-              <Text className="font-medium text-base mb-1">{topic.title}</Text>
+            <View className="bg-muted p-3 rounded-xl">
+              <Text className="font-medium text-base mb-1 text-foreground">
+                {topic.title}
+              </Text>
               <View className="flex-row justify-between">
-                <Text className="text-gray-500 text-xs">
+                <Text className="text-muted-foreground text-xs">
                   <Ionicons
                     name="chatbubble-outline"
                     size={12}
-                    color="gray"
+                    color={colors.mutedForeground}
                     style={{ marginRight: 2 }}
                   />
                   {topic.replies} replies
                 </Text>
-                <Text className="text-gray-500 text-xs">
+                <Text className="text-muted-foreground text-xs">
                   <Ionicons
                     name="time-outline"
                     size={12}
-                    color="gray"
+                    color={colors.mutedForeground}
                     style={{ marginRight: 2 }}
                   />
                   {topic.lastActive}
@@ -136,41 +155,57 @@ const CommunityScreen = () => {
           </TouchableOpacity>
         ))}
 
-        <TouchableOpacity className="bg-indigo-600 p-3 rounded-lg flex-row justify-center items-center mt-2">
+        <TouchableOpacity className="bg-primary p-3 rounded-lg flex-row justify-center items-center mt-2">
           <Ionicons
             name="add-circle-outline"
             size={20}
             color="white"
             style={{ marginRight: 8 }}
           />
-          <Text className="text-white font-medium">New Discussion</Text>
+          <Text className="text-primary-foreground font-medium">
+            New Discussion
+          </Text>
         </TouchableOpacity>
       </View>
 
       {/* Prayer Requests */}
       <View className="px-4 mb-6">
         <View className="flex-row justify-between items-center mb-3">
-          <Text className="text-xl font-bold">Prayer Requests</Text>
+          <Text className="text-xl font-bold text-foreground">
+            Prayer Requests
+          </Text>
           <TouchableOpacity>
             <View className="flex-row items-center">
-              <Text className="text-indigo-600 mr-1">View All</Text>
-              <Ionicons name="chevron-forward" size={16} color="#6366f1" />
+              <Text className="text-primary mr-1">View All</Text>
+              <Ionicons
+                name="chevron-forward"
+                size={16}
+                color={colors.primary}
+              />
             </View>
           </TouchableOpacity>
         </View>
 
         {PRAYER_REQUESTS.map((request) => (
           <TouchableOpacity key={request.id} className="mb-3">
-            <View className="bg-gray-50 p-3 rounded-xl">
+            <View className="bg-muted p-3 rounded-xl">
               <View className="flex-row justify-between mb-1">
-                <Text className="font-medium">{request.name}</Text>
-                <Text className="text-gray-500 text-xs">{request.time}</Text>
+                <Text className="font-medium text-foreground">
+                  {request.name}
+                </Text>
+                <Text className="text-muted-foreground text-xs">
+                  {request.time}
+                </Text>
               </View>
-              <Text className="text-gray-700 mb-2">{request.request}</Text>
+              <Text className="text-foreground mb-2">{request.request}</Text>
               <TouchableOpacity>
                 <View className="flex-row items-center">
-                  <Ionicons name="heart-outline" size={16} color="#6366f1" />
-                  <Text className="text-indigo-600 ml-1 text-sm">
+                  <Ionicons
+                    name="heart-outline"
+                    size={16}
+                    color={colors.primary}
+                  />
+                  <Text className="text-primary ml-1 text-sm">
                     {request.prayingCount} praying
                   </Text>
                 </View>
@@ -179,14 +214,14 @@ const CommunityScreen = () => {
           </TouchableOpacity>
         ))}
 
-        <TouchableOpacity className="bg-indigo-100 p-3 rounded-lg flex-row justify-center items-center mt-2">
+        <TouchableOpacity className="bg-secondary p-3 rounded-lg flex-row justify-center items-center mt-2">
           <Ionicons
             name="add-circle-outline"
             size={20}
-            color="#6366f1"
+            color={colors.primary}
             style={{ marginRight: 8 }}
           />
-          <Text className="text-indigo-600 font-medium">
+          <Text className="text-primary font-medium">
             Submit Prayer Request
           </Text>
         </TouchableOpacity>

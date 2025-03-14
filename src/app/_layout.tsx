@@ -1,8 +1,15 @@
-import { useEffect } from "react";
-import { Platform, SafeAreaView, View } from "react-native";
+import { useEffect, useCallback } from "react";
+import {
+  Platform,
+  SafeAreaView,
+  View,
+  Text,
+  TouchableOpacity,
+} from "react-native";
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { useColorScheme } from "nativewind";
 import "../global.css";
 import Providers from "@/providers";
 import { useThemeColors } from "@/utils/useThemeColors";
@@ -12,6 +19,20 @@ const PRIMARY_COLOR = "#6366f1"; // A rich purple color
 
 export default function RootLayout() {
   const colors = useThemeColors();
+  const { colorScheme, toggleColorScheme } = useColorScheme();
+  const isDark = colorScheme === "dark";
+
+  const renderThemeToggle = useCallback(() => {
+    return (
+      <TouchableOpacity onPress={toggleColorScheme} style={{ marginRight: 15 }}>
+        <Ionicons
+          name={isDark ? "sunny-outline" : "moon-outline"}
+          size={24}
+          color={colors.primary}
+        />
+      </TouchableOpacity>
+    );
+  }, [isDark, toggleColorScheme, colors.primary]);
 
   return (
     <SafeAreaProvider>
@@ -39,6 +60,7 @@ export default function RootLayout() {
               fontSize: 20,
               color: colors.foreground,
             },
+            headerRight: renderThemeToggle,
           }}
         >
           <Tabs.Screen

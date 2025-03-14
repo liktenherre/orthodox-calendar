@@ -1,11 +1,5 @@
-import { useEffect, useCallback } from "react";
-import {
-  Platform,
-  SafeAreaView,
-  View,
-  Text,
-  TouchableOpacity,
-} from "react-native";
+import { useCallback } from "react";
+import { View, Pressable } from "react-native";
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -24,13 +18,16 @@ export default function RootLayout() {
 
   const renderThemeToggle = useCallback(() => {
     return (
-      <TouchableOpacity onPress={toggleColorScheme} style={{ marginRight: 15 }}>
+      <Pressable
+        onPress={toggleColorScheme}
+        className="mr-4 p-2 rounded-full active:scale-95 active:bg-muted"
+      >
         <Ionicons
           name={isDark ? "sunny-outline" : "moon-outline"}
           size={24}
           color={colors.primary}
         />
-      </TouchableOpacity>
+      </Pressable>
     );
   }, [isDark, toggleColorScheme, colors.primary]);
 

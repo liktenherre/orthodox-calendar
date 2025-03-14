@@ -1,8 +1,12 @@
 import React from "react";
-import { View, Text, TouchableOpacity, ScrollView } from "react-native";
+import { View, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { useThemeColors } from "@/utils/useThemeColors";
+import ScreenLayout from "@/components/ScreenLayout";
+import ContentCard from "@/components/ContentCard";
+import ActionButton from "@/components/ActionButton";
+import { P, Small, H3 } from "@/components/ui/typography";
+import { Card, CardContent } from "@/components/ui/card";
 
 // Placeholder prayer data
 const PRAYER_GOALS = [
@@ -29,132 +33,112 @@ const QUICK_PRAYERS = [
 const PrayerScreen = () => {
   const colors = useThemeColors();
 
-  return (
-    <ScrollView className="flex-1 bg-background">
-      {/* Header */}
-      <LinearGradient
-        colors={[colors.primary, colors.accent]}
-        className="pt-6 pb-8 px-4 rounded-b-3xl mb-4"
-      >
-        <View className="items-center">
-          <Text className="text-primary-foreground text-lg font-semibold mb-1">
-            Prayer Tracker
-          </Text>
-          <Text className="text-primary-foreground text-3xl font-bold mb-2">
-            5
-          </Text>
-          <Text className="text-primary-foreground text-base opacity-80">
-            Day streak
-          </Text>
-        </View>
-      </LinearGradient>
+  // Custom header content for the Prayer screen
+  const headerContent = (
+    <View className="items-center">
+      <P className="text-primary-foreground text-lg font-semibold mb-1">
+        Prayer Tracker
+      </P>
+      <P className="text-primary-foreground text-3xl font-bold mb-2">5</P>
+      <P className="text-primary-foreground text-base opacity-80">Day streak</P>
+    </View>
+  );
 
+  return (
+    <ScreenLayout showHeaderGradient headerContent={headerContent}>
       {/* Prayer Goals Section */}
-      <View className="px-4 mb-6">
+      <View className="mb-6">
         <View className="flex-row justify-between items-center mb-4">
-          <Text className="text-xl font-bold text-foreground">
-            Prayer Goals
-          </Text>
-          <TouchableOpacity>
-            <View className="flex-row items-center">
-              <Text className="text-primary mr-1">Add New</Text>
-              <Ionicons
-                name="add-circle-outline"
-                size={20}
-                color={colors.primary}
-              />
-            </View>
-          </TouchableOpacity>
+          <H3>Prayer Goals</H3>
+          <Pressable className="flex-row items-center active:scale-95">
+            <P className="text-primary mr-1">Add New</P>
+            <Ionicons
+              name="add-circle-outline"
+              size={20}
+              color={colors.primary}
+            />
+          </Pressable>
         </View>
 
         {PRAYER_GOALS.map((prayer) => (
-          <TouchableOpacity key={prayer.id} className="mb-3">
-            <View className="bg-muted p-3 rounded-xl flex-row justify-between items-center">
-              <View>
-                <Text className="font-semibold text-base text-foreground">
-                  {prayer.name}
-                </Text>
-                <Text className="text-muted-foreground text-sm">
-                  Goal: {prayer.goal}
-                </Text>
-              </View>
-              <View className="flex-row items-center">
-                <View className="mr-3">
-                  <Text className="text-muted-foreground text-xs">Streak</Text>
-                  <Text className="font-bold text-center text-foreground">
-                    {prayer.streak}
-                  </Text>
+          <Pressable key={prayer.id} className="mb-3 active:scale-95">
+            <Card className="p-3">
+              <CardContent className="p-0 flex-row justify-between items-center">
+                <View>
+                  <P className="font-semibold">{prayer.name}</P>
+                  <Small className="text-muted-foreground">
+                    Goal: {prayer.goal}
+                  </Small>
                 </View>
-                <TouchableOpacity>
-                  {prayer.completed ? (
-                    <View className="bg-green-100 p-2 rounded-full">
-                      <Ionicons
-                        name="checkmark-circle"
-                        size={24}
-                        color="green"
-                      />
-                    </View>
-                  ) : (
-                    <View className="bg-secondary p-2 rounded-full">
-                      <Ionicons
-                        name="checkmark-circle-outline"
-                        size={24}
-                        color={colors.primary}
-                      />
-                    </View>
-                  )}
-                </TouchableOpacity>
-              </View>
-            </View>
-          </TouchableOpacity>
+                <View className="flex-row items-center">
+                  <View className="mr-3">
+                    <Small className="text-muted-foreground">Streak</Small>
+                    <P className="font-bold text-center">{prayer.streak}</P>
+                  </View>
+                  <Pressable className="active:scale-95">
+                    {prayer.completed ? (
+                      <View className="bg-green-100 p-2 rounded-full">
+                        <Ionicons
+                          name="checkmark-circle"
+                          size={24}
+                          color="green"
+                        />
+                      </View>
+                    ) : (
+                      <View className="bg-secondary p-2 rounded-full">
+                        <Ionicons
+                          name="checkmark-circle-outline"
+                          size={24}
+                          color={colors.primary}
+                        />
+                      </View>
+                    )}
+                  </Pressable>
+                </View>
+              </CardContent>
+            </Card>
+          </Pressable>
         ))}
       </View>
 
       {/* Quick Prayers Section */}
-      <View className="px-4 mb-6">
-        <Text className="text-xl font-bold mb-4 text-foreground">
-          Quick Prayers
-        </Text>
+      <View className="mb-6">
+        <H3 className="mb-4">Quick Prayers</H3>
         <View className="flex-row flex-wrap">
           {QUICK_PRAYERS.map((prayer) => (
-            <TouchableOpacity
+            <Pressable
               key={prayer.id}
-              className="bg-secondary rounded-xl p-3 mr-2 mb-2 w-[48%]"
+              className="bg-secondary rounded-xl p-3 mr-2 mb-2 w-[48%] active:scale-95"
             >
               <View className="flex-row justify-between items-center">
-                <Text className="font-medium text-foreground">
-                  {prayer.title}
-                </Text>
+                <P className="font-medium">{prayer.title}</P>
                 <Ionicons
                   name="play-circle-outline"
                   size={20}
                   color={colors.primary}
                 />
               </View>
-              <Text className="text-muted-foreground text-xs mt-1">
+              <Small className="text-muted-foreground mt-1">
                 {prayer.duration}
-              </Text>
-            </TouchableOpacity>
+              </Small>
+            </Pressable>
           ))}
         </View>
       </View>
 
       {/* Prayer Timer */}
-      <View className="px-4 mb-6">
-        <Text className="text-xl font-bold mb-4 text-foreground">
-          Prayer Timer
-        </Text>
-        <TouchableOpacity className="bg-primary p-4 rounded-xl items-center">
-          <Ionicons name="timer-outline" size={32} color="white" />
-          <Text className="text-primary-foreground font-bold mt-2">
-            Start Timer
-          </Text>
-          <Text className="text-primary-foreground opacity-80 text-xs mt-1">
-            Track your prayer time
-          </Text>
-        </TouchableOpacity>
-      </View>
-    </ScrollView>
+      <ContentCard title="Prayer Timer" icon="timer-outline">
+        <ActionButton
+          label="Start Timer"
+          icon="timer-outline"
+          onPress={() => {}}
+          className="mt-2"
+        />
+        <Small className="text-muted-foreground text-center mt-2">
+          Track your prayer time
+        </Small>
+      </ContentCard>
+    </ScreenLayout>
   );
 };
 

@@ -52,7 +52,7 @@
   }
 
   .dark {
-    --background: 240 33% 15%;
+    --background: 240 33% 15%; /* #262640 - Dark blue-gray */
     --foreground: 210 20% 98%;
     --card: 240 33% 12%;
     --card-foreground: 210 20% 98%;

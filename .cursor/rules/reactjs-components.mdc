@@ -8,3 +8,4 @@ alwaysApply: false
 * we are using a universal ShadCn called `react-native-reusables`https://rnr-docs.vercel.app/getting-started/introduction/ components are in ./components/ui, IMPORANT USE AS MUCH AS POSSIBLE!
 * command to add new component from lib: bunx @react-native-reusables/cli@latest add *component*
 * use theme colors as much as possible [tailwind.config.js](mdc:tailwind.config.js) [global.css](mdc:src/global.css)
+* use Pressable over TouchableOpacity, add tailwind transition on ex: `active:scale-95`

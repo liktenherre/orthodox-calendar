@@ -222,7 +222,10 @@ const CalendarScreen = () => {
       </View>
 
       {/* Calendar grid */}
-      <ScrollView className="flex-1 p-2">
+      <ScrollView
+        className="flex-1 p-2"
+        style={{ backgroundColor: colors.background }}
+      >
         <View className="flex-row flex-wrap">
           {/* Calendar days */}
           {calendarGrid.map((item, index) => (

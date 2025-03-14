@@ -1,18 +1,15 @@
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  ActivityIndicator,
-} from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
+import { View, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { trpc } from "@/utils/trpc";
 import { format } from "date-fns";
 import { DaySchema } from "@/types/orthocal-api";
 import { useThemeColors } from "@/utils/useThemeColors";
+import ScreenLayout from "@/components/ScreenLayout";
+import ContentCard from "@/components/ContentCard";
+import ActionButton from "@/components/ActionButton";
+import { P, Muted } from "@/components/ui/typography";
 
 const TodayScreen = () => {
   const colors = useThemeColors();
@@ -91,168 +88,109 @@ const TodayScreen = () => {
   const mainReading = getMainReading(todayData);
   const allSaints = getAllSaints(todayData);
 
-  return (
-    <ScrollView className="flex-1 bg-background">
-      {/* Header section with gradient background */}
-      <LinearGradient
-        colors={[colors.primary, colors.accent]}
-        className="pt-6 pb-8 px-4 rounded-b-3xl"
-      >
-        <View className="items-center">
-          <Text className="text-primary-foreground text-lg font-semibold mb-1">
-            Today is {formatDate(todayData)}
-          </Text>
-          <Text className="text-primary-foreground text-2xl font-bold mb-2">
-            {todayData?.summary_title || getSaintOfDay(todayData)}
-          </Text>
-          <Text className="text-primary-foreground text-base opacity-80">
-            {getFastingInfo(todayData)}
-          </Text>
-        </View>
-      </LinearGradient>
+  // Custom header content for the Today screen
+  const headerContent = (
+    <View className="items-center">
+      <P className="text-primary-foreground text-lg font-semibold mb-1">
+        Today is {formatDate(todayData)}
+      </P>
+      <P className="text-primary-foreground text-2xl font-bold mb-2">
+        {todayData?.summary_title || getSaintOfDay(todayData)}
+      </P>
+      <P className="text-primary-foreground text-base opacity-80">
+        {getFastingInfo(todayData)}
+      </P>
+    </View>
+  );
 
-      {/* Daily sections */}
-      <View className="p-4">
-        {/* Daily Reading Section */}
-        {mainReading && (
-          <View className="bg-muted rounded-xl p-4 mb-4 shadow-sm">
-            <View className="flex-row justify-between items-center mb-3">
-              <Text className="text-xl font-bold text-foreground">
-                Daily Reading
-              </Text>
-              <TouchableOpacity>
-                <Ionicons
-                  name="arrow-forward-circle-outline"
-                  size={24}
-                  color={colors.primary}
-                />
-              </TouchableOpacity>
-            </View>
+  return (
+    <ScreenLayout showHeaderGradient headerContent={headerContent}>
+      {/* Daily Reading Section */}
+      {mainReading && (
+        <ContentCard
+          title="Daily Reading"
+          icon="book-outline"
+          onPress={() => {}}
+        >
+          <View>
             {mainReading.passage && mainReading.passage.length > 0 ? (
               <>
-                <Text className="text-foreground mb-2">
+                <P className="mb-2">
                   "{mainReading.passage[0].content}"
                   {mainReading.passage.length > 1 && "..."}
-                </Text>
-                <Text className="text-muted-foreground italic">
-                  {mainReading.display}
-                </Text>
+                </P>
+                <Muted className="italic">{mainReading.display}</Muted>
               </>
             ) : (
               <>
-                <Text className="text-foreground mb-2">
+                <P className="mb-2">
                   {mainReading.description || mainReading.display}
-                </Text>
-                <Text className="text-muted-foreground italic">
-                  {mainReading.display}
-                </Text>
+                </P>
+                <Muted className="italic">{mainReading.display}</Muted>
               </>
             )}
           </View>
+        </ContentCard>
+      )}
+
+      {/* Saint of the Day Section */}
+      <ContentCard
+        title="Saint of the Day"
+        icon="person-outline"
+        onPress={() => {}}
+      >
+        {todayData?.saints && todayData.saints.length > 0 ? (
+          <View>
+            <P>{getSaintOfDay(todayData)}</P>
+            {todayData.stories && todayData.stories.length > 0 && (
+              <Muted className="mt-2">Tap to read the full story.</Muted>
+            )}
+          </View>
+        ) : (
+          <P>No saint information available for today.</P>
         )}
+      </ContentCard>
 
-        {/* Saint of the Day Section */}
-        <View className="bg-muted rounded-xl p-4 mb-4 shadow-sm">
-          <View className="flex-row justify-between items-center mb-3">
-            <Text className="text-xl font-bold text-foreground">
-              Saint of the Day
-            </Text>
-            <TouchableOpacity>
-              <Ionicons
-                name="arrow-forward-circle-outline"
-                size={24}
-                color={colors.primary}
-              />
-            </TouchableOpacity>
+      {/* Fasting Guidelines Section */}
+      <ContentCard
+        title="Fasting Guidelines"
+        icon="restaurant-outline"
+        onPress={() => {}}
+      >
+        <P>{getFastingInfo(todayData)}</P>
+      </ContentCard>
+
+      {/* Prayer Section */}
+      <ContentCard title="Daily Prayer" icon="heart-outline" onPress={() => {}}>
+        <ActionButton
+          label="Morning Prayers"
+          icon="play-circle-outline"
+          variant="secondary"
+          onPress={() => {}}
+          className="mt-2"
+        />
+      </ContentCard>
+
+      {/* Feast Information (if applicable) */}
+      {todayData?.feasts && todayData.feasts.length > 0 && (
+        <ContentCard
+          title="Feast Day"
+          icon="calendar-outline"
+          onPress={() => {}}
+        >
+          <View>
+            {todayData.feasts.map((feast, index) => (
+              <P key={index} className="mb-1">
+                • {feast}
+              </P>
+            ))}
+            <Muted className="mt-2 italic">
+              Feast Level: {todayData.feast_level_description}
+            </Muted>
           </View>
-
-          {todayData?.saints && todayData.saints.length > 0 ? (
-            <Text className="text-foreground">
-              {getSaintOfDay(todayData)}
-              {todayData.stories && todayData.stories.length > 0 ? (
-                <Text className="text-muted-foreground">
-                  {"\n\n"}Tap to read the full story.
-                </Text>
-              ) : null}
-            </Text>
-          ) : (
-            <Text className="text-foreground">
-              No saint information available for today.
-            </Text>
-          )}
-        </View>
-
-        {/* Fasting Guidelines Section */}
-        <View className="bg-muted rounded-xl p-4 mb-4 shadow-sm">
-          <View className="flex-row justify-between items-center mb-3">
-            <Text className="text-xl font-bold text-foreground">
-              Fasting Guidelines
-            </Text>
-            <TouchableOpacity>
-              <Ionicons
-                name="arrow-forward-circle-outline"
-                size={24}
-                color={colors.primary}
-              />
-            </TouchableOpacity>
-          </View>
-          <Text className="text-foreground">{getFastingInfo(todayData)}</Text>
-        </View>
-
-        {/* Prayer Section */}
-        <View className="bg-muted rounded-xl p-4 mb-4 shadow-sm">
-          <View className="flex-row justify-between items-center mb-3">
-            <Text className="text-xl font-bold text-foreground">
-              Daily Prayer
-            </Text>
-            <TouchableOpacity>
-              <Ionicons
-                name="arrow-forward-circle-outline"
-                size={24}
-                color={colors.primary}
-              />
-            </TouchableOpacity>
-          </View>
-          <TouchableOpacity className="bg-secondary p-3 rounded-lg flex-row items-center justify-center">
-            <Ionicons
-              name="play-circle-outline"
-              size={20}
-              color={colors.primary}
-              style={{ marginRight: 8 }}
-            />
-            <Text className="text-primary font-medium">Morning Prayers</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Feast Information (if applicable) */}
-        {todayData?.feasts && todayData.feasts.length > 0 && (
-          <View className="bg-muted rounded-xl p-4 mb-4 shadow-sm">
-            <View className="flex-row justify-between items-center mb-3">
-              <Text className="text-xl font-bold text-foreground">
-                Feast Day
-              </Text>
-              <TouchableOpacity>
-                <Ionicons
-                  name="arrow-forward-circle-outline"
-                  size={24}
-                  color={colors.primary}
-                />
-              </TouchableOpacity>
-            </View>
-            <View>
-              {todayData.feasts.map((feast, index) => (
-                <Text key={index} className="text-foreground mb-1">
-                  • {feast}
-                </Text>
-              ))}
-              <Text className="text-muted-foreground mt-2 italic">
-                Feast Level: {todayData.feast_level_description}
-              </Text>
-            </View>
-          </View>
-        )}
-      </View>
-    </ScrollView>
+        </ContentCard>
+      )}
+    </ScreenLayout>
   );
 };
 

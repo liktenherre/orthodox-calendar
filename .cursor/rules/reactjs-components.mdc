@@ -1,0 +1,10 @@
+---
+description: UI, whenver you are building on the UI with react.js
+globs: *.tsx
+alwaysApply: false
+---
+* tailwind for theme and nativewind
+* always use suspense when possible
+* we are using a universal ShadCn called `react-native-reusables`https://rnr-docs.vercel.app/getting-started/introduction/ components are in ./components/ui, IMPORANT USE AS MUCH AS POSSIBLE!
+* command to add new component from lib: bunx @react-native-reusables/cli@latest add *component*
+* use theme colors as much as possible [tailwind.config.js](mdc:tailwind.config.js) [global.css](mdc:src/global.css)

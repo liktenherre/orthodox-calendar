@@ -1,0 +1,6 @@
+---
+description: rules regarding building and dependencies
+globs: 
+alwaysApply: true
+---
+* always use `bun` for installing or running scripts

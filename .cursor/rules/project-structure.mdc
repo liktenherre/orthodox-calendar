@@ -1,0 +1,68 @@
+---
+description: folder structure of the project
+globs: 
+alwaysApply: true
+---
+COMMAND: tree -I 'node_modules|scripts|migrations|generated|demo.gif|e2e|assets|api|build|.git|.cxx|.gitignore |ios|android|.*' -a -L 4
+
+.
+├── README.md
+├── api-docs.json
+├── app.json
+├── babel.config.js
+├── bun.lockb
+├── components.json
+├── expo-env.d.ts
+├── global.d.ts
+├── jest.setup.js
+├── metro.config.js
+├── nativewind-env.d.ts
+├── package-lock.json
+├── package.json
+├── postcss.config.js
+├── src
+│   ├── __tests__
+│   │   ├── index-screen.test.tsx
+│   │   ├── post-screen.test.tsx
+│   │   └── user-screen.test.tsx
+│   ├── app
+│   │   ├── _layout.tsx
+│   │   ├── calendar.tsx
+│   │   ├── community.tsx
+│   │   ├── index.tsx
+│   │   ├── prayer.tsx
+│   │   └── profile.tsx
+│   ├── components
+│   │   ├── DayDetailView.tsx
+│   │   ├── tools
+│   │   │   ├── ChatInterface.tsx
+│   │   │   ├── TavilySearchResults.tsx
+│   │   │   ├── example-tool.tsx
+│   │   │   └── tavily
+│   │   └── ui
+│   │       ├── avatar.tsx
+│   │       ├── badge.tsx
+│   │       ├── button.tsx
+│   │       ├── card.tsx
+│   │       ├── text.tsx
+│   │       └── typography.tsx
+│   ├── global.css
+│   ├── lib
+│   │   └── utils.ts
+│   ├── providers.tsx
+│   ├── trpc-server
+│   │   ├── routers
+│   │   │   └── _app.ts
+│   │   └── trpc.ts
+│   ├── types
+│   │   ├── json-placeholder-api.ts
+│   │   └── orthocal-api.ts
+│   └── utils
+│       ├── parseToolResponses.ts
+│       └── trpc.ts
+├── tailwind.config.js
+├── tsconfig.json
+└── user-flow
+    ├── onboarding.mmd
+    ├── overview-userflow.mmd
+    └── prayer-tracker.mmd

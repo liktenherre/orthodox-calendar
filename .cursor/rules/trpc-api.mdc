@@ -1,0 +1,9 @@
+---
+description: instructions for using tRPC and the expo backend & data fetching
+globs: 
+alwaysApply: true
+---
+
+- configuration works already
+- trpc is used with TanStack
+- all procedures are in _app.ts

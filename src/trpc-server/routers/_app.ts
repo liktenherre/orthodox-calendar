@@ -1,71 +1,60 @@
-import { Post, Comment, User } from "@/types/json-placeholder-api";
+import { DaySchema } from "@/types/orthocal-api";
 import * as trpcNext from "@trpc/server/adapters/next";
 import { z } from "zod";
 import { procedure, router } from "../trpc";
 
 export const appRouter = router({
-  first5Posts: procedure.query(async ({ ctx }) => {
-    const responses = await Promise.all([
-      fetch("https://jsonplaceholder.typicode.com/posts/1"),
-      fetch("https://jsonplaceholder.typicode.com/posts/2"),
-      fetch("https://jsonplaceholder.typicode.com/posts/3"),
-      fetch("https://jsonplaceholder.typicode.com/posts/4"),
-      fetch("https://jsonplaceholder.typicode.com/posts/5"),
-    ]);
+  // New procedure for Orthodox Calendar API
+  getTodayCalendar: procedure
+    .input(
+      z.object({
+        calendar: z.enum(["gregorian", "julian"]).default("gregorian"),
+      })
+    )
+    .query(async ({ input }) => {
+      try {
+        const response = await fetch(
+          `https://orthocal.info/api/${input.calendar}/`
+        );
 
-    const data: Post[] = await Promise.all(
-      responses.map((response) => response.json())
-    );
+        if (!response.ok) {
+          throw new Error(`API request failed with status ${response.status}`);
+        }
 
-    return data;
-  }),
-  allPosts: procedure.query(async ({ ctx }) => {
-    const response = await fetch("https://jsonplaceholder.typicode.com/posts");
-    const data: Post[] = await response.json();
-    return data.slice(5);
-  }),
-  postByIdWithUser: procedure
-    .input(z.number())
-    .query(async ({ ctx, input }) => {
-      const [post, user] = await Promise.all([
-        fetch(`https://jsonplaceholder.typicode.com/posts/${input}`),
-        fetch(`https://jsonplaceholder.typicode.com/users/${input}`),
-      ]);
-
-      const [postData, userData] = await Promise.all([
-        post.json(),
-        user.json(),
-      ]);
-
-      return { post: postData as Post, user: userData as User };
-    }),
-  commentsByPostId: procedure
-    .input(z.number())
-    .query(async ({ ctx, input }) => {
-      const response = await fetch(
-        `https://jsonplaceholder.typicode.com/posts/${input}/comments`
-      );
-      const data: Comment[] = await response.json();
-      return data;
+        const data: DaySchema = await response.json();
+        return data;
+      } catch (error) {
+        console.error("Error fetching Orthodox calendar data:", error);
+        throw error;
+      }
     }),
 
-  postsByUserIdWithUser: procedure
-    .input(z.number())
-    .query(async ({ ctx, input }) => {
-      const [user, posts] = await Promise.all([
-        fetch(`https://jsonplaceholder.typicode.com/users/${input}`),
-        fetch(`https://jsonplaceholder.typicode.com/users/${input}/posts`),
-      ]);
+  // Get specific day from the calendar
+  getCalendarDay: procedure
+    .input(
+      z.object({
+        calendar: z.enum(["gregorian", "julian"]).default("gregorian"),
+        year: z.number().min(1583).max(4099),
+        month: z.number().min(1).max(12),
+        day: z.number().min(1).max(31),
+      })
+    )
+    .query(async ({ input }) => {
+      try {
+        const response = await fetch(
+          `https://orthocal.info/api/${input.calendar}/${input.year}/${input.month}/${input.day}/`
+        );
 
-      const [userData, postsData] = await Promise.all([
-        user.json(),
-        posts.json(),
-      ]);
+        if (!response.ok) {
+          throw new Error(`API request failed with status ${response.status}`);
+        }
 
-      return {
-        user: userData as User,
-        posts: postsData as Post[],
-      };
+        const data: DaySchema = await response.json();
+        return data;
+      } catch (error) {
+        console.error("Error fetching Orthodox calendar day data:", error);
+        throw error;
+      }
     }),
 });
 

@@ -1,33 +1,92 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
   ScrollView,
-  StyleSheet,
   TouchableOpacity,
+  ActivityIndicator,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
-
-// Placeholder data - we'll connect this to the real API later
-const SAINT_OF_DAY = "St. Elizabeth the New Martyr";
-const DATE_INFO = "November 17th";
-const FASTING_INFO = "Today is a fast-free day";
+import { trpc } from "@/utils/trpc";
+import { format } from "date-fns";
+import { DaySchema } from "@/types/orthocal-api";
 
 const TodayScreen = () => {
-  // This would eventually fetch data from the Orthocal API
-  const fetchDailyData = () => {
-    // placeholder for API call
-    console.log("Fetching daily data...");
-  };
+  // Default to gregorian calendar, can be changed in settings
+  const [calendarType, setCalendarType] = useState<"gregorian" | "julian">(
+    "gregorian"
+  );
+
+  // Fetch today's data from the Orthocal API via tRPC using suspense
+  const [todayData, { refetch }] = trpc.getTodayCalendar.useSuspenseQuery({
+    calendar: calendarType,
+  });
 
   useFocusEffect(
     React.useCallback(() => {
-      fetchDailyData();
-    }, [])
+      // Refetch data when screen comes into focus
+      refetch();
+    }, [refetch])
   );
+
+  // Format date for display
+  const formatDate = (data?: DaySchema) => {
+    if (!data) return "";
+
+    const date = new Date(data.year, data.month - 1, data.day);
+    return format(date, "MMMM do, yyyy");
+  };
+
+  // Get saint of the day information
+  const getSaintOfDay = (data?: DaySchema) => {
+    if (!data || !data.saints || data.saints.length === 0) {
+      return "No saint information available";
+    }
+
+    // Use the first saint as the main display
+    return data.saints[0];
+  };
+
+  // Get fasting information
+  const getFastingInfo = (data?: DaySchema) => {
+    if (!data) return "No fasting information available";
+
+    if (data.fast_exception && data.fast_exception_desc) {
+      return `${data.fast_level_desc} (${data.fast_exception_desc})`;
+    }
+
+    return data.fast_level_desc || "No fasting information available";
+  };
+
+  // Get the first scripture reading
+  const getMainReading = (data?: DaySchema) => {
+    if (!data || !data.readings || data.readings.length === 0) {
+      return null;
+    }
+
+    // Find a reading from the Liturgy if possible (typically Gospel or Epistle)
+    const liturgyReading = data.readings.find(
+      (r) =>
+        r.source.includes("Liturgy") &&
+        (r.book === "Gospel" || r.book === "Epistle")
+    );
+
+    return liturgyReading || data.readings[0];
+  };
+
+  // Get all saints for the day
+  const getAllSaints = (data?: DaySchema) => {
+    if (!data || !data.saints || data.saints.length === 0) {
+      return [];
+    }
+
+    return data.saints;
+  };
+
+  const mainReading = getMainReading(todayData);
+  const allSaints = getAllSaints(todayData);
 
   return (
     <ScrollView className="flex-1 bg-white">
@@ -38,13 +97,13 @@ const TodayScreen = () => {
       >
         <View className="items-center">
           <Text className="text-white text-lg font-semibold mb-1">
-            Today is {DATE_INFO}
+            Today is {formatDate(todayData)}
           </Text>
           <Text className="text-white text-2xl font-bold mb-2">
-            {SAINT_OF_DAY}
+            {todayData?.summary_title || getSaintOfDay(todayData)}
           </Text>
           <Text className="text-white text-base opacity-80">
-            {FASTING_INFO}
+            {getFastingInfo(todayData)}
           </Text>
         </View>
       </LinearGradient>
@@ -52,23 +111,40 @@ const TodayScreen = () => {
       {/* Daily sections */}
       <View className="p-4">
         {/* Daily Reading Section */}
-        <View className="bg-gray-50 rounded-xl p-4 mb-4 shadow-sm">
-          <View className="flex-row justify-between items-center mb-3">
-            <Text className="text-xl font-bold">Daily Reading</Text>
-            <TouchableOpacity>
-              <Ionicons
-                name="arrow-forward-circle-outline"
-                size={24}
-                color="#6366f1"
-              />
-            </TouchableOpacity>
+        {mainReading && (
+          <View className="bg-gray-50 rounded-xl p-4 mb-4 shadow-sm">
+            <View className="flex-row justify-between items-center mb-3">
+              <Text className="text-xl font-bold">Daily Reading</Text>
+              <TouchableOpacity>
+                <Ionicons
+                  name="arrow-forward-circle-outline"
+                  size={24}
+                  color="#6366f1"
+                />
+              </TouchableOpacity>
+            </View>
+            {mainReading.passage && mainReading.passage.length > 0 ? (
+              <>
+                <Text className="text-gray-700 mb-2">
+                  "{mainReading.passage[0].content}"
+                  {mainReading.passage.length > 1 && "..."}
+                </Text>
+                <Text className="text-gray-500 italic">
+                  {mainReading.display}
+                </Text>
+              </>
+            ) : (
+              <>
+                <Text className="text-gray-700 mb-2">
+                  {mainReading.description || mainReading.display}
+                </Text>
+                <Text className="text-gray-500 italic">
+                  {mainReading.display}
+                </Text>
+              </>
+            )}
           </View>
-          <Text className="text-gray-700 mb-2">
-            "Behold, I send My messenger before Your face, Who will prepare Your
-            way before You."
-          </Text>
-          <Text className="text-gray-500 italic">Mark 1:2</Text>
-        </View>
+        )}
 
         {/* Saint of the Day Section */}
         <View className="bg-gray-50 rounded-xl p-4 mb-4 shadow-sm">
@@ -82,11 +158,21 @@ const TodayScreen = () => {
               />
             </TouchableOpacity>
           </View>
-          <Text className="text-gray-700">
-            St. Elizabeth the New Martyr was a German princess who married into
-            the Russian royal family. After her husband was assassinated, she
-            became a nun and founded a convent dedicated to mercy and service.
-          </Text>
+
+          {todayData?.saints && todayData.saints.length > 0 ? (
+            <Text className="text-gray-700">
+              {getSaintOfDay(todayData)}
+              {todayData.stories && todayData.stories.length > 0 ? (
+                <Text className="text-gray-600">
+                  {"\n\n"}Tap to read the full story.
+                </Text>
+              ) : null}
+            </Text>
+          ) : (
+            <Text className="text-gray-700">
+              No saint information available for today.
+            </Text>
+          )}
         </View>
 
         {/* Fasting Guidelines Section */}
@@ -101,9 +187,7 @@ const TodayScreen = () => {
               />
             </TouchableOpacity>
           </View>
-          <Text className="text-gray-700">
-            Today is a fast-free day. All foods are permitted.
-          </Text>
+          <Text className="text-gray-700">{getFastingInfo(todayData)}</Text>
         </View>
 
         {/* Prayer Section */}
@@ -128,6 +212,32 @@ const TodayScreen = () => {
             <Text className="text-indigo-700 font-medium">Morning Prayers</Text>
           </TouchableOpacity>
         </View>
+
+        {/* Feast Information (if applicable) */}
+        {todayData?.feasts && todayData.feasts.length > 0 && (
+          <View className="bg-gray-50 rounded-xl p-4 mb-4 shadow-sm">
+            <View className="flex-row justify-between items-center mb-3">
+              <Text className="text-xl font-bold">Feast Day</Text>
+              <TouchableOpacity>
+                <Ionicons
+                  name="arrow-forward-circle-outline"
+                  size={24}
+                  color="#6366f1"
+                />
+              </TouchableOpacity>
+            </View>
+            <View>
+              {todayData.feasts.map((feast, index) => (
+                <Text key={index} className="text-gray-700 mb-1">
+                  • {feast}
+                </Text>
+              ))}
+              <Text className="text-gray-500 mt-2 italic">
+                Feast Level: {todayData.feast_level_description}
+              </Text>
+            </View>
+          </View>
+        )}
       </View>
     </ScrollView>
   );

@@ -1,5 +1,4 @@
 import { initTRPC } from "@trpc/server";
-import { db } from "@/trpc-server/db";
 import SuperJSON from "superjson";
 
 const t = initTRPC.create({

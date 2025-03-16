@@ -31,6 +31,7 @@ export const appRouter = router({
         }
 
         const data: DaySchema = await response.json();
+        console.log(JSON.stringify(data, null, 2));
         return data;
       } catch (error) {
         console.error("Error fetching Orthodox calendar data:", error);

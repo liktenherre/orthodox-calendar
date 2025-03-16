@@ -1,6 +1,6 @@
 ---
 description: Important rules to follow when testing
-globs: *.test.{ts, tsx}
+globs: *.test.tsx,*.test.ts
 alwaysApply: false
 ---
 ##Important rules:

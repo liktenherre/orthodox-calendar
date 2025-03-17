@@ -10,6 +10,10 @@ export default function RootLayout() {
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="day-detail" options={{ presentation: "modal" }} />
+          <Stack.Screen
+            name="saint-of-day"
+            options={{ presentation: "modal" }}
+          />
         </Stack>
       </Providers>
     </SafeAreaProvider>

@@ -1,57 +1,70 @@
-import React, { ReactNode } from "react";
-import { View, Pressable } from "react-native";
+import React from "react";
+import { View, Pressable, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useThemeColors } from "@/utils/useThemeColors";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { P } from "@/components/ui/typography";
 
-interface ContentCardProps {
+export interface ContentCardProps {
   title: string;
-  children: ReactNode;
-  icon?: keyof typeof Ionicons.glyphMap;
+  children: React.ReactNode;
+  icon?: string;
+  actionIcon?: string;
   onPress?: () => void;
-  actionIcon?: keyof typeof Ionicons.glyphMap;
+  onActionPress?: () => void;
   className?: string;
 }
 
 /**
  * A reusable card component for displaying content sections
  */
-const ContentCard: React.FC<ContentCardProps> = ({
+export const ContentCard: React.FC<ContentCardProps> = ({
   title,
   children,
   icon,
+  actionIcon,
   onPress,
-  actionIcon = "arrow-forward-circle-outline",
-  className = "",
+  onActionPress,
+  className,
 }) => {
   const colors = useThemeColors();
 
   return (
-    <Card className={`mb-4 shadow-sm ${className}`}>
-      <CardHeader className="flex-row justify-between items-center pb-3">
+    <Card className={`mb-4 ${className || ""}`}>
+      <CardHeader className="flex-row items-center justify-between">
         <View className="flex-row items-center">
           {icon && (
             <Ionicons
-              name={icon}
+              name={icon as any}
               size={20}
               color={colors.primary}
               style={{ marginRight: 8 }}
             />
           )}
-          <CardTitle className="text-lg">{title}</CardTitle>
+          <CardTitle>{title}</CardTitle>
         </View>
-        {onPress && (
-          <Pressable onPress={onPress} className="active:scale-95">
-            <Ionicons name={actionIcon} size={24} color={colors.primary} />
+
+        {actionIcon && onActionPress && (
+          <Pressable
+            className="p-2 rounded-full active:bg-muted active:scale-95"
+            onPress={onActionPress}
+          >
+            <Ionicons
+              name={actionIcon as any}
+              size={20}
+              color={colors.primary}
+            />
           </Pressable>
         )}
       </CardHeader>
-      <CardContent>
-        {typeof children === "string" ? <P>{children}</P> : children}
-      </CardContent>
+
+      <Pressable
+        onPress={onPress}
+        className={`${onPress ? "active:opacity-80" : ""}`}
+      >
+        <CardContent className="p-4">
+          {typeof children === "string" ? <Text>{children}</Text> : children}
+        </CardContent>
+      </Pressable>
     </Card>
   );
 };
-
-export default ContentCard;

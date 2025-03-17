@@ -2,6 +2,10 @@ import { DaySchema, DaySchemaLite } from "@/types/orthocal-api";
 import * as trpcNext from "@trpc/server/adapters/next";
 import { z } from "zod";
 import { procedure, router } from "../trpc";
+import {
+  saintImageService,
+  SaintImageData,
+} from "@/services/saintImageService";
 
 export type ReadingSchemaLite = {
   source: string;
@@ -31,7 +35,7 @@ export const appRouter = router({
         }
 
         const data: DaySchema = await response.json();
-        console.log(JSON.stringify(data, null, 2));
+
         return data;
       } catch (error) {
         console.error("Error fetching Orthodox calendar data:", error);
@@ -90,6 +94,27 @@ export const appRouter = router({
         return data;
       } catch (error) {
         console.error("Error fetching Orthodox calendar month data:", error);
+        throw error;
+      }
+    }),
+
+  // Get saint images for a specific day
+  getSaintImages: procedure
+    .input(
+      z.object({
+        month: z.number().min(1).max(12),
+        day: z.number().min(1).max(31),
+      })
+    )
+    .query(async ({ input }) => {
+      try {
+        const images = await saintImageService.getSaintImagesForDay(
+          input.month,
+          input.day
+        );
+        return images;
+      } catch (error) {
+        console.error("Error fetching saint images:", error);
         throw error;
       }
     }),

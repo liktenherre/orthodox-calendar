@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { View, Pressable } from "react-native";
+import React, { useState, useEffect } from "react";
+import { View, Pressable, ImageBackground } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { trpc } from "@/utils/trpc";
@@ -7,12 +7,14 @@ import { format } from "date-fns";
 import { DaySchema } from "@/types/orthocal-api";
 import { useThemeColors } from "@/utils/useThemeColors";
 import ScreenLayout from "@/components/ScreenLayout";
-import ContentCard from "@/components/ContentCard";
+import { ContentCard } from "@/components/ContentCard";
 import ActionButton from "@/components/ActionButton";
 import { P, Muted } from "@/components/ui/typography";
 
 const TodayScreen = () => {
   const colors = useThemeColors();
+  const [imageError, setImageError] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   // Default to gregorian calendar, can be changed in settings
   const [calendarType, setCalendarType] = useState<"gregorian" | "julian">(
@@ -24,12 +26,43 @@ const TodayScreen = () => {
     calendar: calendarType,
   });
 
+  // Fetch saint images for today's date using tRPC
+  const [saintImages, { refetch: refetchImages }] =
+    trpc.getSaintImages.useSuspenseQuery({
+      month: todayData?.month || new Date().getMonth() + 1,
+      day: todayData?.day || new Date().getDate(),
+    });
+
   useFocusEffect(
     React.useCallback(() => {
       // Refetch data when screen comes into focus
       refetch();
-    }, [refetch])
+      refetchImages();
+      setImageError(false); // Reset image error state when screen comes into focus
+      setCurrentImageIndex(0); // Reset to first image
+    }, [refetch, refetchImages])
   );
+
+  // Get saint image URL
+  const getSaintImage = () => {
+    if (imageError || !saintImages || saintImages.length === 0) {
+      return null; // Will use gradient fallback
+    }
+
+    // Get the current saint image (cycle through available images)
+    return saintImages[currentImageIndex]?.imageUrl;
+  };
+
+  // Handle image error
+  const handleImageError = () => {
+    if (currentImageIndex < saintImages.length - 1) {
+      // Try next image
+      setCurrentImageIndex((prev) => prev + 1);
+    } else {
+      // All images failed
+      setImageError(true);
+    }
+  };
 
   // Format date for display
   const formatDate = (data?: DaySchema) => {
@@ -88,23 +121,72 @@ const TodayScreen = () => {
   const mainReading = getMainReading(todayData);
   const allSaints = getAllSaints(todayData);
 
+  // Handle icon press to manually cycle through saint images
+  const handleIconPress = () => {
+    if (saintImages && saintImages.length > 1) {
+      setCurrentImageIndex((prev) => (prev + 1) % saintImages.length);
+    }
+  };
+
   // Custom header content for the Today screen
-  const headerContent = (
-    <View className="items-center">
-      <P className="text-primary-foreground text-lg font-semibold mb-1">
-        Today is {formatDate(todayData)}
-      </P>
-      <P className="text-primary-foreground text-2xl font-bold mb-2">
-        {todayData?.summary_title || getSaintOfDay(todayData)}
-      </P>
-      <P className="text-primary-foreground text-base opacity-80">
-        {getFastingInfo(todayData)}
-      </P>
-    </View>
-  );
+  const headerContent = (() => {
+    const saintImageUrl = getSaintImage();
+
+    if (saintImageUrl) {
+      return (
+        <ImageBackground
+          source={{ uri: saintImageUrl }}
+          className="w-full"
+          onError={handleImageError}
+          imageStyle={{ opacity: 0.4 }}
+        >
+          <View className="items-center bg-black/50 p-4">
+            <P className="text-white text-lg font-semibold mb-1">
+              Today is {formatDate(todayData)}
+            </P>
+            <P className="text-white text-2xl font-bold mb-2">
+              {todayData?.summary_title || getSaintOfDay(todayData)}
+            </P>
+            <P className="text-white text-base opacity-80">
+              {getFastingInfo(todayData)}
+            </P>
+
+            {saintImages && saintImages.length > 1 && (
+              <Pressable
+                onPress={handleIconPress}
+                className="mt-2 bg-white/20 rounded-full p-2"
+              >
+                <P className="text-white text-xs">
+                  {currentImageIndex + 1}/{saintImages.length} • Tap to change
+                </P>
+              </Pressable>
+            )}
+          </View>
+        </ImageBackground>
+      );
+    }
+
+    // Fallback to gradient (original behavior)
+    return (
+      <View className="items-center p-4">
+        <P className="text-primary-foreground text-lg font-semibold mb-1">
+          Today is {formatDate(todayData)}
+        </P>
+        <P className="text-primary-foreground text-2xl font-bold mb-2">
+          {todayData?.summary_title || getSaintOfDay(todayData)}
+        </P>
+        <P className="text-primary-foreground text-base opacity-80">
+          {getFastingInfo(todayData)}
+        </P>
+      </View>
+    );
+  })();
 
   return (
-    <ScreenLayout showHeaderGradient headerContent={headerContent}>
+    <ScreenLayout
+      showHeaderGradient={!getSaintImage()}
+      headerContent={headerContent}
+    >
       {/* Daily Reading Section */}
       {mainReading && (
         <ContentCard
@@ -138,6 +220,10 @@ const TodayScreen = () => {
         title="Saint of the Day"
         icon="person-outline"
         onPress={() => {}}
+        actionIcon={
+          saintImages && saintImages.length > 1 ? "image-outline" : undefined
+        }
+        onActionPress={handleIconPress}
       >
         {todayData?.saints && todayData.saints.length > 0 ? (
           <View>

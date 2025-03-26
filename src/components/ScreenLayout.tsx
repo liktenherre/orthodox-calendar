@@ -71,7 +71,7 @@ const ScreenLayout: React.FC<ScreenLayoutProps> = ({
       )}
 
       {/* Main content */}
-      <View className="flex-1 px-4">{children}</View>
+      <View className="flex-1 px-4 gap-2">{children}</View>
     </>
   );
 

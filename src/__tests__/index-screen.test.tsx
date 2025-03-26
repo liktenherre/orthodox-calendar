@@ -7,7 +7,7 @@ import {
   fireEvent,
 } from "expo-router/testing-library";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import IndexScreen from "../app/index";
+import IndexScreen from "../app/(tabs)/index";
 
 // Mock the trpc module
 jest.mock("@/utils/trpc", () => ({

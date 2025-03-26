@@ -3,7 +3,7 @@ import { View, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useThemeColors } from "@/utils/useThemeColors";
 import ScreenLayout from "@/components/ScreenLayout";
-import ContentCard from "@/components/ContentCard";
+import { ContentCard } from "@/components/ContentCard";
 import ActionButton from "@/components/ActionButton";
 import { P, Small, H3 } from "@/components/ui/typography";
 import { Card, CardContent } from "@/components/ui/card";

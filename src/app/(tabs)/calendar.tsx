@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { View, Pressable } from "react-native";
+import { View, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { trpc } from "@/utils/trpc";
 import { useFocusEffect } from "@react-navigation/native";
@@ -19,6 +19,7 @@ import ScreenLayout from "@/components/ScreenLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { H2, P, Small } from "@/components/ui/typography";
 import { router } from "expo-router";
+import { Pressable } from "react-native";
 
 // Days of the week, starting with Monday (to match Orthodox calendar tradition)
 const DAYS_OF_WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -116,90 +117,96 @@ const CalendarScreen = () => {
   };
 
   return (
-    <ScreenLayout scrollable={false}>
-      {/* Month selector */}
-      <View className="flex-row justify-between items-center p-4 border-b border-border">
-        <Pressable
-          onPress={goToPreviousMonth}
-          className="p-2 rounded-full active:scale-95 active:bg-muted"
-        >
-          <Ionicons name="chevron-back" size={24} color={colors.primary} />
-        </Pressable>
-
-        <H2 className="text-xl font-bold">
-          {format(currentDate, "MMMM yyyy")}
-        </H2>
-
-        <Pressable
-          onPress={goToNextMonth}
-          className="p-2 rounded-full active:scale-95 active:bg-muted"
-        >
-          <Ionicons name="chevron-forward" size={24} color={colors.primary} />
-        </Pressable>
-      </View>
-
-      {/* Calendar header - days of week */}
-      <View className="flex-row justify-between px-2 py-3 bg-muted">
-        {DAYS_OF_WEEK.map((day) => (
-          <Small
-            key={day}
-            className="flex-1 text-center font-medium text-muted-foreground"
+    <ScreenLayout>
+      {/* Fixed Header */}
+      <View className="bg-background">
+        {/* Month selector */}
+        <View className="flex-row justify-between items-center p-4 border-b border-border">
+          <Pressable
+            onPress={goToPreviousMonth}
+            className="p-2 rounded-full active:scale-95 active:bg-muted"
           >
-            {day}
-          </Small>
-        ))}
+            <Ionicons name="chevron-back" size={24} color={colors.primary} />
+          </Pressable>
+
+          <H2 className="text-xl font-bold">
+            {format(currentDate, "MMMM yyyy")}
+          </H2>
+
+          <Pressable
+            onPress={goToNextMonth}
+            className="p-2 rounded-full active:scale-95 active:bg-muted"
+          >
+            <Ionicons name="chevron-forward" size={24} color={colors.primary} />
+          </Pressable>
+        </View>
+
+        {/* Calendar header - days of week */}
+        <View className="flex-row justify-between px-2 py-3 bg-muted">
+          {DAYS_OF_WEEK.map((day) => (
+            <Small
+              key={day}
+              className="flex-1 text-center font-medium text-muted-foreground"
+            >
+              {day}
+            </Small>
+          ))}
+        </View>
       </View>
 
-      {/* Calendar grid */}
-      <View className="flex-1 p-2 bg-background">
-        <View className="flex-row flex-wrap">
-          {calendarGrid.map((item, index) => (
-            <View key={index} className="w-[14.28%] aspect-square p-1">
-              {item ? (
-                <Pressable
-                  onPress={() => showDayDetail(item.day)}
-                  className="flex-1 active:scale-95"
-                >
-                  <View
-                    style={{
-                      flex: 1,
-                      alignItems: "center",
-                      justifyContent: "center",
-                      borderRadius: 100,
-                      backgroundColor: getTypeColor(getDayType(item)).bgColor,
-                    }}
+      {/* Scrollable Content */}
+      <ScrollView className="flex-1 bg-background">
+        {/* Calendar grid */}
+        <View className="p-2">
+          <View className="flex-row flex-wrap">
+            {calendarGrid.map((item, index) => (
+              <View key={index} className="w-[14.28%] aspect-square p-1">
+                {item ? (
+                  <Pressable
+                    onPress={() => showDayDetail(item.day)}
+                    className="flex-1 active:scale-95"
                   >
-                    <P
+                    <View
                       style={{
-                        color: getTypeColor(getDayType(item)).textColor,
-                        fontWeight: "500",
+                        flex: 1,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderRadius: 100,
+                        backgroundColor: getTypeColor(getDayType(item)).bgColor,
                       }}
                     >
-                      {item.day}
-                    </P>
-                    {item.feast_level >= 4 && (
-                      <View className="absolute top-0 right-0">
-                        <View
-                          style={{
-                            width: 8,
-                            height: 8,
-                            borderRadius: 4,
-                            backgroundColor: colors.byzantineGold,
-                          }}
-                        />
-                      </View>
-                    )}
-                  </View>
-                </Pressable>
-              ) : (
-                <View className="flex-1" />
-              )}
-            </View>
-          ))}
+                      <P
+                        style={{
+                          color: getTypeColor(getDayType(item)).textColor,
+                          fontWeight: "500",
+                        }}
+                      >
+                        {item.day}
+                      </P>
+                      {item.feast_level >= 4 && (
+                        <View className="absolute top-0 right-0">
+                          <View
+                            style={{
+                              width: 8,
+                              height: 8,
+                              borderRadius: 4,
+                              backgroundColor: colors.byzantineGold,
+                            }}
+                          />
+                        </View>
+                      )}
+                    </View>
+                  </Pressable>
+                ) : (
+                  <View className="flex-1" />
+                )}
+              </View>
+            ))}
+          </View>
         </View>
 
         {/* Legend */}
-        <Card className="mt-6 mx-2">
+        <Card className="mx-2 mt-4">
           <CardContent className="p-4">
             <P className="font-bold mb-2">Legend:</P>
             <View className="flex-row flex-wrap">
@@ -228,7 +235,7 @@ const CalendarScreen = () => {
 
         {/* Important feast days this month */}
         {monthData && monthData.length > 0 && (
-          <Card className="mt-4 mx-2">
+          <Card className="mx-2 mt-4 mb-6">
             <CardContent className="p-4">
               <P className="font-bold mb-2">Feast Days This Month:</P>
               {monthData
@@ -250,7 +257,7 @@ const CalendarScreen = () => {
             </CardContent>
           </Card>
         )}
-      </View>
+      </ScrollView>
     </ScreenLayout>
   );
 };

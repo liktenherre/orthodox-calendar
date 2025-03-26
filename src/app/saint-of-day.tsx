@@ -15,26 +15,56 @@ import { format } from "date-fns";
 
 import { P, Muted } from "@/components/ui/typography";
 
+const FastingIcon = ({ type }: { type: string }) => {
+  // Map fasting levels to icons and colors
+  const getFastingInfo = (fastLevel: string) => {
+    const levels: Record<
+      string,
+      { icon: keyof typeof Ionicons.glyphMap; color: string }
+    > = {
+      "Strict Fast": { icon: "close-circle", color: "text-red-500" },
+      Fast: { icon: "remove-circle", color: "text-orange-500" },
+      "Wine and Oil": { icon: "wine", color: "text-yellow-500" },
+      "Fish, Wine, and Oil": { icon: "fish", color: "text-green-500" },
+      "No Fast": { icon: "restaurant", color: "text-green-500" },
+    };
+
+    return levels[fastLevel] || { icon: "help-circle", color: "text-gray-500" };
+  };
+
+  const { icon, color } = getFastingInfo(type);
+
+  return (
+    <View className="flex-row items-center space-x-2 bg-black/20 rounded-full px-3 py-1.5">
+      <Ionicons name={icon} size={16} color="white" />
+      <P className={`text-white text-sm ${color}`}>{type}</P>
+    </View>
+  );
+};
+
 const SaintOfDayScreen = () => {
-  const { month, day, imageUrl } = useLocalSearchParams<{
-    month: string;
-    day: string;
-    imageUrl: string;
-  }>();
+  const { month, day, imageUrl, saint, story, feastLevel, readings } =
+    useLocalSearchParams<{
+      month: string;
+      day: string;
+      imageUrl: string;
+      saint: string;
+      story: string;
+      feastLevel: string;
+      readings: string;
+    }>();
+
   const router = useRouter();
   const screenWidth = Dimensions.get("window").width;
   const screenHeight = Dimensions.get("window").height;
 
-  // Fetch saint data
-  const [todayData] = trpc.getTodayCalendar.useSuspenseQuery({
-    calendar: "gregorian",
-    requestedMonth: parseInt(month),
-    requestedDay: parseInt(day),
-  });
-
-  const mainSaint = todayData?.saints?.[0];
-  const mainStory = todayData?.stories?.[0]?.content;
-  const hymns = todayData?.hymns || [];
+  const parsedReadings = React.useMemo(() => {
+    try {
+      return JSON.parse(readings || "[]");
+    } catch {
+      return [];
+    }
+  }, [readings]);
 
   return (
     <View className="flex-1 bg-background">
@@ -44,7 +74,7 @@ const SaintOfDayScreen = () => {
         <ImageBackground
           source={{ uri: imageUrl }}
           className="w-full"
-          style={{ width: screenWidth, height: screenHeight * 0.4 }}
+          style={{ width: screenWidth, height: screenHeight * 0.5 }}
         >
           <View className="flex-1 bg-gradient-to-t from-black via-black/60 to-black/40">
             {/* Back Button */}
@@ -56,23 +86,20 @@ const SaintOfDayScreen = () => {
             </TouchableOpacity>
 
             {/* Saint Title */}
-            <View className="absolute bottom-0 p-6 w-full">
-              <P className="text-white text-sm mb-2">
+            <View className="absolute bottom-0 p-6 w-full space-y-4">
+              <P className="text-white text-sm">
                 {format(
-                  new Date(
-                    todayData?.year || 2024,
-                    (parseInt(month) || 1) - 1,
-                    parseInt(day) || 1
-                  ),
+                  new Date(2024, parseInt(month) - 1, parseInt(day)),
                   "MMMM do"
                 )}
               </P>
-              <P className="text-white text-3xl font-bold mb-2">{mainSaint}</P>
-              {todayData?.feast_level_description && (
-                <View className="bg-primary/20 self-start rounded-full px-3 py-1 mt-2">
-                  <P className="text-white text-sm">
-                    {todayData.feast_level_description}
-                  </P>
+              <P className="text-white text-3xl font-bold">{saint}</P>
+
+              {/* Feast Level Info */}
+              {feastLevel && (
+                <View className="flex-row items-center space-x-2 bg-primary/20 self-start rounded-full px-3 py-1">
+                  <Ionicons name="star" size={16} color="white" />
+                  <P className="text-white text-sm">{feastLevel}</P>
                 </View>
               )}
             </View>
@@ -82,10 +109,13 @@ const SaintOfDayScreen = () => {
         {/* Content Section */}
         <View className="p-6">
           {/* Story Section */}
-          {mainStory ? (
+          {story ? (
             <View className="space-y-4">
-              <P className="text-xl font-semibold">Life and Works</P>
-              <P className="text-base leading-relaxed">{mainStory}</P>
+              <View className="flex-row items-center space-x-2">
+                <Ionicons name="book-outline" size={24} color="white" />
+                <P className="text-xl font-semibold">Life and Works</P>
+              </View>
+              <P className="text-base leading-relaxed">{story}</P>
             </View>
           ) : (
             <P className="text-base italic">
@@ -93,27 +123,25 @@ const SaintOfDayScreen = () => {
             </P>
           )}
 
-          {/* Additional Saints Section */}
-          {todayData?.saints && todayData.saints.length > 1 && (
+          {/* Readings Section */}
+          {parsedReadings.length > 0 && (
             <View className="mt-8 space-y-4">
-              <P className="text-xl font-semibold">Also Commemorated</P>
-              {todayData.saints.slice(1).map((saint, index) => (
-                <View key={index} className="border-l-2 border-primary/30 pl-4">
-                  <P className="text-base">{saint}</P>
-                </View>
-              ))}
-            </View>
-          )}
-
-          {/* Hymns Section */}
-          {hymns.length > 0 && (
-            <View className="mt-8 space-y-4">
-              <P className="text-xl font-semibold">Hymns</P>
-              {hymns.map((hymn, index) => (
-                <View key={index} className="space-y-2">
-                  <P className="text-base font-medium">{hymn.type}</P>
-                  <P className="text-base italic">{hymn.content}</P>
-                  {hymn.source && <Muted>Source: {hymn.source}</Muted>}
+              <View className="flex-row items-center space-x-2">
+                <Ionicons name="library-outline" size={24} color="white" />
+                <P className="text-xl font-semibold">Scripture Readings</P>
+              </View>
+              {parsedReadings.map((reading: any, index: number) => (
+                <View
+                  key={index}
+                  className="space-y-2 border-l-2 border-primary/30 pl-4"
+                >
+                  <P className="text-base font-medium">{reading.display}</P>
+                  {reading.passage?.[0]?.content && (
+                    <P className="text-base italic">
+                      "{reading.passage[0].content}"
+                    </P>
+                  )}
+                  <Muted>{reading.source}</Muted>
                 </View>
               ))}
             </View>

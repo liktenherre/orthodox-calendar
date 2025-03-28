@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View } from "react-native";
+import { View, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { trpc } from "@/utils/trpc";
@@ -9,7 +9,7 @@ import { useThemeColors } from "@/utils/useThemeColors";
 import ScreenLayout from "@/components/ScreenLayout";
 import { ContentCard } from "@/components/ContentCard";
 import ActionButton from "@/components/ActionButton";
-import { P, Muted } from "@/components/ui/typography";
+import { P, Muted, Small } from "@/components/ui/typography";
 import { SaintCard } from "@/components/SaintCard";
 
 const FastingIcon = ({
@@ -44,6 +44,51 @@ const FastingIcon = ({
         {type}
         {exception ? ` (${exception})` : ""}
       </P>
+    </View>
+  );
+};
+
+// New component for displaying each reading item
+const ReadingItem = ({
+  reading,
+}: {
+  reading: DaySchema["readings"][number];
+}) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const colors = useThemeColors();
+
+  return (
+    <View className="mb-4 p-3 border border-border rounded-lg bg-card">
+      <Pressable
+        onPress={() => setIsExpanded(!isExpanded)}
+        className="flex-row justify-between items-center active:opacity-70 transition-opacity"
+      >
+        <View className="flex-1 mr-2">
+          <P className="font-semibold text-card-foreground">
+            {reading.source} - {reading.display}
+          </P>
+          {reading.description && (
+            <Small className="text-muted-foreground mt-1">
+              {reading.description}
+            </Small>
+          )}
+        </View>
+        <Ionicons
+          name={isExpanded ? "chevron-up-outline" : "chevron-down-outline"}
+          size={20}
+          color={colors.primary}
+        />
+      </Pressable>
+
+      {isExpanded && reading.passage && reading.passage.length > 0 && (
+        <View className="mt-3 pt-3 border-t border-border">
+          {reading.passage.map((verse, index) => (
+            <P key={index} className="mb-1 text-card-foreground">
+              <Muted className="font-bold">{verse.verse}</Muted> {verse.content}
+            </P>
+          ))}
+        </View>
+      )}
     </View>
   );
 };
@@ -104,22 +149,6 @@ const TodayScreen = () => {
     return data.fast_level_desc || "No fasting information available";
   };
 
-  // Get the first scripture reading
-  const getMainReading = (data?: DaySchema) => {
-    if (!data || !data.readings || data.readings.length === 0) {
-      return null;
-    }
-
-    // Find a reading from the Liturgy if possible (typically Gospel or Epistle)
-    const liturgyReading = data.readings.find(
-      (r) =>
-        r.source.includes("Liturgy") &&
-        (r.book === "Gospel" || r.book === "Epistle")
-    );
-
-    return liturgyReading || data.readings[0];
-  };
-
   // Get all saints for the day
   const getAllSaints = (data?: DaySchema) => {
     if (!data || !data.saints || data.saints.length === 0) {
@@ -129,7 +158,6 @@ const TodayScreen = () => {
     return data.saints;
   };
 
-  const mainReading = getMainReading(todayData);
   const allSaints = getAllSaints(todayData);
 
   // Custom header content for the Today screen
@@ -158,32 +186,24 @@ const TodayScreen = () => {
 
   return (
     <ScreenLayout showHeaderGradient headerContent={headerContent}>
-      {/* Daily Reading Section */}
-      {mainReading && (
+      {/* Daily Reading Section - Updated */}
+      {todayData?.readings && todayData.readings.length > 0 && (
         <>
           <View className="h-4"></View>
           <ContentCard
-            title="Daily Reading"
+            title="Daily Readings"
             icon="book-outline"
-            onPress={() => {}}
+            // Removed onPress as the card itself isn't interactive now
           >
-            <View>
-              {mainReading.passage && mainReading.passage.length > 0 ? (
-                <>
-                  <P className="mb-2">
-                    "{mainReading.passage[0].content}"
-                    {mainReading.passage.length > 1 && "..."}
-                  </P>
-                  <Muted className="italic">{mainReading.display}</Muted>
-                </>
-              ) : (
-                <>
-                  <P className="mb-2">
-                    {mainReading.description || mainReading.display}
-                  </P>
-                  <Muted className="italic">{mainReading.display}</Muted>
-                </>
-              )}
+            <View className="space-y-2">
+              <P className="text-muted-foreground mb-3">
+                Engaging with the daily scripture readings is a core part of
+                Orthodox spiritual life, connecting us to the Church's rhythm
+                and teachings throughout the year.
+              </P>
+              {todayData.readings.map((reading, index) => (
+                <ReadingItem key={index} reading={reading} />
+              ))}
             </View>
           </ContentCard>
         </>

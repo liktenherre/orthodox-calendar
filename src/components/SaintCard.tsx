@@ -11,6 +11,7 @@ import { useRouter } from "expo-router";
 import { DaySchema } from "@/types/orthocal-api";
 import { P, Muted } from "@/components/ui/typography";
 import { ContentCard } from "@/components/ContentCard";
+import { LinearGradient } from "expo-linear-gradient";
 
 interface SaintImage {
   imageUrl: string;
@@ -148,40 +149,61 @@ export const SaintCard: React.FC<SaintCardProps> = ({
               source={{ uri: image.imageUrl }}
               className="w-full"
               style={{ width: screenWidth - 32, height: 320 }}
-              imageStyle={{ opacity: 0.9 }}
+              imageStyle={{ opacity: 1 }}
               onError={() => setImageError(true)}
             >
-              <View className="flex-1 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
-                <View className="flex-1 justify-between p-4">
-                  <View className="flex-row items-center space-x-2">
-                    <Ionicons name="person-outline" size={20} color="white" />
-                    <P className="text-white font-semibold text-lg">
-                      Saints of the Day
-                    </P>
-                  </View>
+              <LinearGradient
+                colors={["transparent", "rgba(0,0,0,0.6)", "rgba(0,0,0,0.9)"]}
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: "60%",
+                }}
+              />
+              <LinearGradient
+                colors={["rgba(0,0,0,0.7)", "rgba(0,0,0,0.3)", "transparent"]}
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  height: "30%",
+                }}
+              />
 
-                  <View className="space-y-2">
-                    <P className="text-white text-xl font-bold">{saint}</P>
-                    {hasStory ? (
-                      <Muted className="text-white/90">
-                        Tap to read the full story
-                      </Muted>
-                    ) : (
-                      <Muted className="text-white/60">
-                        No story available
+              <View className="flex-1 justify-between p-4">
+                <View className="flex-row items-center space-x-2">
+                  <Ionicons name="person-outline" size={20} color="white" />
+                  <P className="text-white font-semibold text-lg">
+                    Saints of the Day
+                  </P>
+                </View>
+
+                <View className="space-y-2">
+                  <P className="text-white text-xl font-bold drop-shadow-md">
+                    {saint}
+                  </P>
+                  {hasStory ? (
+                    <Muted className="text-white/90 drop-shadow-sm">
+                      Tap to read the full story
+                    </Muted>
+                  ) : (
+                    <Muted className="text-white/60 drop-shadow-sm">
+                      No story available
+                    </Muted>
+                  )}
+                  <View className="flex-row justify-between items-center mt-2">
+                    {todayData?.saints && todayData.saints.length > 1 && (
+                      <Muted className="text-white/80 drop-shadow-sm">
+                        +{todayData.saints.length - 1} more saints
                       </Muted>
                     )}
-                    <View className="flex-row justify-between items-center mt-2">
-                      {todayData?.saints && todayData.saints.length > 1 && (
-                        <Muted className="text-white/80">
-                          +{todayData.saints.length - 1} more saints
-                        </Muted>
-                      )}
-                      <View className="bg-white/20 rounded-full px-3 py-1 backdrop-blur-sm">
-                        <P className="text-white text-xs">
-                          {index + 1}/{saintImages.length}
-                        </P>
-                      </View>
+                    <View className="bg-black/30 rounded-full px-3 py-1 backdrop-blur-sm border border-white/20">
+                      <P className="text-white text-xs">
+                        {index + 1}/{saintImages.length}
+                      </P>
                     </View>
                   </View>
                 </View>

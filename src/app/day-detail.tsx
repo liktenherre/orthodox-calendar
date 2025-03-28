@@ -1,183 +1,251 @@
-import React from "react";
-import { View, ScrollView } from "react-native";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import React, { useEffect, useState } from "react";
+import { View, ScrollView, ActivityIndicator } from "react-native";
+import { Stack, useLocalSearchParams } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { format } from "date-fns";
 import { trpc } from "@/utils/trpc";
 import { useThemeColors } from "@/utils/useThemeColors";
-import { H2, P, Muted } from "@/components/ui/typography";
-import { ContentCard } from "@/components/ContentCard";
-import ActionButton from "@/components/ActionButton";
+import { H2, H3, P, Small, Muted } from "@/components/ui/typography";
+import { Card, CardContent } from "@/components/ui/card";
 import { Ionicons } from "@expo/vector-icons";
-import ScreenLayout from "@/components/ScreenLayout";
-import { SaintCard } from "@/components/SaintCard";
+import { PrayerRecord } from "@/trpc-server/routers/_app";
 
-const FastingIcon = ({
-  type,
-  exception,
-}: {
-  type: string;
-  exception?: string;
-}) => {
-  // Map fasting levels to icons and colors
-  const getFastingInfo = (fastLevel: string) => {
-    const levels: Record<
-      string,
-      { icon: keyof typeof Ionicons.glyphMap; color: string }
-    > = {
-      "Strict Fast": { icon: "close-circle", color: "text-red-500" },
-      "Lenten Fast": { icon: "remove-circle", color: "text-orange-500" },
-      "Wine and Oil": { icon: "wine", color: "text-yellow-500" },
-      "Fish, Wine, and Oil": { icon: "fish", color: "text-green-500" },
-      "No Fast": { icon: "restaurant", color: "text-green-500" },
-    };
+const DayDetailScreen = () => {
+  const colors = useThemeColors();
+  const params = useLocalSearchParams();
+  const { calendar, year, month, day } = params;
 
-    return levels[fastLevel] || { icon: "help-circle", color: "text-gray-500" };
+  // Format the date for display
+  const formattedDate = format(
+    new Date(`${year}-${month}-${day}`),
+    "MMMM d, yyyy"
+  );
+
+  // Fetch calendar data
+  const { data: dayData, isLoading: isCalendarLoading } =
+    trpc.getCalendarDay.useQuery({
+      calendar: (calendar as "gregorian" | "julian") || "gregorian",
+      year: parseInt(year as string),
+      month: parseInt(month as string),
+      day: parseInt(day as string),
+    });
+
+  // Create date string for prayer records lookup
+  const dateString = `${year}-${String(month).padStart(2, "0")}-${String(
+    day
+  ).padStart(2, "0")}`;
+
+  // Fetch prayer records
+  const { data: prayerRecordsData } = trpc.getPrayerRecords.useQuery({});
+
+  // Get prayer goals
+  const { data: prayerGoals } = trpc.getPrayerGoals.useQuery();
+
+  // Extract the prayer record for this day
+  const [prayerRecord, setPrayerRecord] = useState<PrayerRecord | null>(null);
+
+  // Extract completed goals for this day
+  const [completedGoalsList, setCompletedGoalsList] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (prayerRecordsData && dateString in prayerRecordsData) {
+      setPrayerRecord(prayerRecordsData[dateString]);
+
+      // Match completed goal IDs with actual goal objects
+      if (
+        prayerGoals &&
+        prayerRecordsData[dateString].completedGoals.length > 0
+      ) {
+        const completed = prayerGoals.filter((goal) =>
+          prayerRecordsData[dateString].completedGoals.includes(goal.id)
+        );
+        setCompletedGoalsList(completed);
+      }
+    }
+  }, [prayerRecordsData, prayerGoals, dateString]);
+
+  // Format prayer time
+  const formatPrayerTime = (timeInSeconds: number) => {
+    const hours = Math.floor(timeInSeconds / 3600);
+    const minutes = Math.floor((timeInSeconds % 3600) / 60);
+    const seconds = timeInSeconds % 60;
+
+    if (hours > 0) {
+      return `${hours}h ${minutes}m ${seconds}s`;
+    } else if (minutes > 0) {
+      return `${minutes}m ${seconds}s`;
+    } else {
+      return `${seconds}s`;
+    }
   };
 
-  const { icon, color } = getFastingInfo(type);
-
   return (
-    <View className="flex-row items-center space-x-2 bg-black/20 rounded-full px-3 py-1.5">
-      <Ionicons name={icon} size={16} color="white" />
-      <P className={`text-white text-sm ${color}`}>
-        {type}
-        {exception ? ` (${exception})` : ""}
-      </P>
-    </View>
-  );
-};
-
-const DayDetailModal = () => {
-  const colors = useThemeColors();
-  const router = useRouter();
-  const { calendar, year, month, day } = useLocalSearchParams<{
-    calendar: "gregorian" | "julian";
-    year: string;
-    month: string;
-    day: string;
-  }>();
-
-  // Validate and parse params
-  const validYear = Math.max(1583, parseInt(year || "1583", 10));
-  const validMonth = parseInt(month || "1", 10);
-  const validDay = parseInt(day || "1", 10);
-
-  // Fetch day details using suspense
-  const [dayData] = trpc.getCalendarDay.useSuspenseQuery({
-    calendar: calendar || "gregorian",
-    year: validYear,
-    month: validMonth,
-    day: validDay,
-  });
-
-  // Fetch saint images for this date
-  const [saintImages] = trpc.getSaintImages.useSuspenseQuery({
-    month: validMonth,
-    day: validDay,
-  });
-
-  // Custom header content
-  const headerContent = (
-    <View className="p-4 space-y-4">
-      {/* Fasting Information */}
-      {dayData?.fast_level_desc && (
-        <View className="w-full flex items-center">
-          <FastingIcon
-            type={dayData.fast_level_desc}
-            exception={dayData.fast_exception_desc}
-          />
-        </View>
-      )}
-
-      <View className="items-center">
-        <P className="text-primary-foreground text-lg font-semibold mb-1">
-          {dayData?.summary_title}
-        </P>
-      </View>
-    </View>
-  );
-
-  return (
-    <ScreenLayout showHeaderGradient headerContent={headerContent}>
+    <SafeAreaView edges={["bottom"]} className="flex-1 bg-background">
       <Stack.Screen
         options={{
-          headerShown: false,
-          presentation: "modal",
+          title: formattedDate,
+          headerStyle: { backgroundColor: colors.primary },
+          headerTintColor: colors.primaryForeground,
         }}
       />
 
-      {/* Saint Card */}
-      <SaintCard
-        saintImages={saintImages}
-        todayData={dayData}
-        onImageIndexChange={() => {}}
-      />
+      {isCalendarLoading ? (
+        <View className="flex-1 justify-center items-center">
+          <ActivityIndicator size="large" color={colors.primary} />
+        </View>
+      ) : (
+        <ScrollView className="flex-1 p-4">
+          {/* Calendar Data Section */}
+          {dayData && (
+            <>
+              {/* Saints of the Day */}
+              <Card className="mb-4">
+                <CardContent className="p-4">
+                  <H3 className="mb-2">Saints of the Day</H3>
+                  {dayData.saints.length > 0 ? (
+                    <>
+                      {dayData.saints.map((saint, index) => (
+                        <P key={index} className="mb-1">
+                          {saint}
+                        </P>
+                      ))}
+                    </>
+                  ) : (
+                    <Muted>No saints listed for this day.</Muted>
+                  )}
+                </CardContent>
+              </Card>
 
-      {/* Saints Section */}
-      {dayData?.saints && dayData.saints.length > 0 && (
-        <ContentCard title="Saints of the Day" icon="person-outline">
-          <View>
-            {dayData.saints.map((saint, index) => (
-              <P key={index} className="mb-1">
-                • {saint}
-              </P>
-            ))}
-          </View>
-        </ContentCard>
-      )}
+              {/* Scripture Readings */}
+              {dayData.readings && dayData.readings.length > 0 && (
+                <Card className="mb-4">
+                  <CardContent className="p-4">
+                    <H3 className="mb-2">Scripture Readings</H3>
+                    {dayData.readings.map((reading, index) => (
+                      <View key={index} className="mb-2">
+                        <P className="font-medium">{reading.display}</P>
+                        <Small className="text-muted-foreground">
+                          {reading.description}
+                        </Small>
+                      </View>
+                    ))}
+                  </CardContent>
+                </Card>
+              )}
 
-      {/* Readings Section */}
-      {dayData?.readings && dayData.readings.length > 0 && (
-        <ContentCard title="Scripture Readings" icon="book-outline">
-          <View>
-            {dayData.readings.map((reading, index) => (
-              <View key={index} className="mb-4">
-                <P className="font-medium mb-1">{reading.display}</P>
-                {reading.passage && reading.passage.length > 0 && (
-                  <>
-                    <P className="mb-1 italic">
-                      "{reading.passage[0].content}"
-                    </P>
-                    {reading.passage.length > 1 && (
-                      <Muted>... (tap to read full passage)</Muted>
+              {/* Fasting Guidelines */}
+              <Card className="mb-4">
+                <CardContent className="p-4">
+                  <H3 className="mb-2">Fasting Guidelines</H3>
+                  <P>
+                    {dayData.fast_level_desc ||
+                      "No fasting restrictions for this day."}
+                  </P>
+                  {dayData.fast_level > 0 && (
+                    <Small className="text-muted-foreground mt-1">
+                      Fast Level: {dayData.fast_level} -{" "}
+                      {dayData.fast_level_desc}
+                    </Small>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Feast Information */}
+              {dayData.feasts && dayData.feasts.length > 0 && (
+                <Card className="mb-4">
+                  <CardContent className="p-4">
+                    <H3 className="mb-2">Feast Information</H3>
+                    {dayData.feasts.map((feast, index) => (
+                      <P key={index} className="mb-1">
+                        {feast}
+                      </P>
+                    ))}
+                    {dayData.feast_level > 0 && (
+                      <Small className="text-muted-foreground mt-1">
+                        Feast Level: {dayData.feast_level} -{" "}
+                        {dayData.feast_level_description}
+                      </Small>
                     )}
-                  </>
-                )}
-              </View>
-            ))}
-          </View>
-        </ContentCard>
-      )}
+                  </CardContent>
+                </Card>
+              )}
+            </>
+          )}
 
-      {/* Feast Information */}
-      {dayData?.feasts && dayData.feasts.length > 0 && (
-        <ContentCard title="Feast Information" icon="calendar-outline">
-          <View>
-            {dayData.feasts.map((feast, index) => (
-              <P key={index} className="mb-1">
-                • {feast}
-              </P>
-            ))}
-            {dayData.feast_level_description && (
-              <Muted className="mt-2">
-                Level: {dayData.feast_level_description}
-              </Muted>
-            )}
-          </View>
-        </ContentCard>
-      )}
+          {/* Prayer Data Section */}
+          <Card className="mb-4">
+            <CardContent className="p-4">
+              <H3 className="mb-2">
+                <View className="flex-row items-center">
+                  <Ionicons
+                    name="flame-outline"
+                    size={20}
+                    color={colors.primary}
+                    style={{ marginRight: 8 }}
+                  />
+                  <P>Prayer Activity</P>
+                </View>
+              </H3>
 
-      {/* Close Button */}
-      <View className="p-4">
-        <ActionButton
-          label="Close"
-          icon="close-circle-outline"
-          variant="secondary"
-          onPress={() => router.back()}
-          className="mt-2"
-        />
-      </View>
-    </ScreenLayout>
+              {prayerRecord ? (
+                <View>
+                  {/* Prayer Time */}
+                  <View className="flex-row items-center mb-3">
+                    <View className="w-10 h-10 rounded-full bg-primary items-center justify-center mr-3">
+                      <Ionicons
+                        name="time-outline"
+                        size={20}
+                        color={colors.primaryForeground}
+                      />
+                    </View>
+                    <View>
+                      <Small className="text-muted-foreground">
+                        Total Prayer Time
+                      </Small>
+                      <P className="font-semibold">
+                        {formatPrayerTime(prayerRecord.totalPrayerTime)}
+                      </P>
+                    </View>
+                  </View>
+
+                  {/* Completed Goals */}
+                  {completedGoalsList.length > 0 ? (
+                    <>
+                      <P className="font-medium mb-2">Completed Prayers:</P>
+                      {completedGoalsList.map((goal) => (
+                        <View
+                          key={goal.id}
+                          className="flex-row items-center mb-2"
+                        >
+                          <Ionicons
+                            name="checkmark-circle"
+                            size={18}
+                            color={colors.primary}
+                            style={{ marginRight: 8 }}
+                          />
+                          <P>{goal.name}</P>
+                        </View>
+                      ))}
+                    </>
+                  ) : (
+                    <P className="text-muted-foreground">
+                      No specific prayers completed this day.
+                    </P>
+                  )}
+                </View>
+              ) : (
+                <View className="py-2">
+                  <P className="text-muted-foreground">
+                    No prayer activity recorded for this day.
+                  </P>
+                </View>
+              )}
+            </CardContent>
+          </Card>
+        </ScrollView>
+      )}
+    </SafeAreaView>
   );
 };
 
-export default DayDetailModal;
+export default DayDetailScreen;

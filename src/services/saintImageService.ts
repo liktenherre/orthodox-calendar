@@ -1,4 +1,4 @@
-import { scrapeSaintImages, ScrapedSaintImage } from "@/utils/ocaScraper";
+import { scrapeSaintImages } from "@/utils/ocaScraper";
 import prisma from "~/prisma/prismaClient";
 
 export interface SaintImageData {

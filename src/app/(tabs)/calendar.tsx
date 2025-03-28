@@ -12,6 +12,8 @@ import {
   getDay,
   addMonths,
   subMonths,
+  isSameDay,
+  parseISO,
 } from "date-fns";
 import { DaySchemaLite } from "@/types/orthocal-api";
 import { useThemeColors } from "@/utils/useThemeColors";
@@ -49,6 +51,12 @@ const CalendarScreen = () => {
   // Fetch monthly calendar data using suspense
   const [monthData, { refetch }] = trpc.getCalendarMonth.useSuspenseQuery({
     calendar: calendarType,
+    year: currentYear,
+    month: currentMonth,
+  });
+
+  // Fetch prayer records for the current month
+  const [prayerRecords] = trpc.getPrayerRecords.useSuspenseQuery({
     year: currentYear,
     month: currentMonth,
   });
@@ -95,6 +103,29 @@ const CalendarScreen = () => {
 
     return grid;
   }, [monthData, currentDate]);
+
+  // Check if a day had prayers completed
+  const hasPrayerActivity = (day: number) => {
+    if (!prayerRecords) return false;
+
+    const dateString = `${currentYear}-${String(currentMonth).padStart(
+      2,
+      "0"
+    )}-${String(day).padStart(2, "0")}`;
+    return !!prayerRecords[dateString];
+  };
+
+  // Get prayer time for a specific day
+  const getPrayerTime = (day: number) => {
+    if (!prayerRecords) return 0;
+
+    const dateString = `${currentYear}-${String(currentMonth).padStart(
+      2,
+      "0"
+    )}-${String(day).padStart(2, "0")}`;
+    const record = prayerRecords[dateString];
+    return record ? record.totalPrayerTime : 0;
+  };
 
   // Navigation functions
   const goToPreviousMonth = () => setCurrentDate(subMonths(currentDate, 1));
@@ -183,14 +214,31 @@ const CalendarScreen = () => {
                       >
                         {item.day}
                       </P>
-                      {item.feast_level >= 4 && (
+
+                      {/* Prayer Activity Indicator */}
+                      {hasPrayerActivity(item.day) && (
                         <View className="absolute top-0 right-0">
                           <View
                             style={{
                               width: 8,
                               height: 8,
                               borderRadius: 4,
-                              backgroundColor: colors.byzantineGold,
+                              backgroundColor: colors.terracotta,
+                            }}
+                          />
+                        </View>
+                      )}
+
+                      {/* Feast Day Indicator */}
+                      {item.feast_level >= 4 && (
+                        <View className="absolute top-0 left-0">
+                          <View
+                            style={{
+                              width: 8,
+                              height: 8,
+                              borderRadius: 4,
+                              backgroundColor: colors.terracotta,
+                              opacity: 0.7,
                             }}
                           />
                         </View>
@@ -229,13 +277,27 @@ const CalendarScreen = () => {
                   <Small>{label}</Small>
                 </View>
               ))}
+
+              {/* Prayer Activity Legend */}
+              <View className="flex-row items-center mr-4 mb-2">
+                <View
+                  style={{
+                    width: 12,
+                    height: 12,
+                    borderRadius: 6,
+                    backgroundColor: colors.terracotta,
+                    marginRight: 4,
+                  }}
+                />
+                <Small>Prayer Activity</Small>
+              </View>
             </View>
           </CardContent>
         </Card>
 
         {/* Important feast days this month */}
         {monthData && monthData.length > 0 && (
-          <Card className="mx-2 mt-4 mb-6">
+          <Card className="mx-2 mt-4 mb-2">
             <CardContent className="p-4">
               <P className="font-bold mb-2">Feast Days This Month:</P>
               {monthData
@@ -257,6 +319,54 @@ const CalendarScreen = () => {
             </CardContent>
           </Card>
         )}
+
+        {/* Prayer Summary for the Month */}
+        <Card className="mx-2 mt-2 mb-6">
+          <CardContent className="p-4">
+            <P className="font-bold mb-2">Prayer Activity:</P>
+            {prayerRecords && Object.keys(prayerRecords).length > 0 ? (
+              <>
+                <View className="flex-row justify-between items-center mb-2">
+                  <Small>Total Prayer Days:</Small>
+                  <P className="font-medium">
+                    {Object.keys(prayerRecords).length}
+                  </P>
+                </View>
+                <View className="flex-row justify-between items-center mb-2">
+                  <Small>Total Prayer Time:</Small>
+                  <P className="font-medium">
+                    {(() => {
+                      const totalSeconds = Object.values(prayerRecords).reduce(
+                        (total, record) => total + record.totalPrayerTime,
+                        0
+                      );
+                      const hours = Math.floor(totalSeconds / 3600);
+                      const minutes = Math.floor((totalSeconds % 3600) / 60);
+                      return `${hours ? `${hours}h ` : ""}${minutes}m`;
+                    })()}
+                  </P>
+                </View>
+                <View className="h-2 bg-secondary rounded-full mt-2 mb-4">
+                  <View
+                    className="h-2 bg-primary rounded-full"
+                    style={{
+                      width: `${Math.min(
+                        100,
+                        (Object.keys(prayerRecords).length /
+                          getDaysInMonth(currentDate)) *
+                          100
+                      )}%`,
+                    }}
+                  />
+                </View>
+              </>
+            ) : (
+              <Small className="text-muted-foreground">
+                No prayer activity recorded this month.
+              </Small>
+            )}
+          </CardContent>
+        </Card>
       </ScrollView>
     </ScreenLayout>
   );

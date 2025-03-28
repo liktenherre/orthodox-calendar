@@ -45,3 +45,18 @@ model SaintImage {
   // Unique constraint for image URL
   @@map("saint_images")
 }
+
+model PrayerGoal {
+  id            String  @id @default(cuid())
+  name          String
+  goal          String  // "Daily", "Weekly", etc.
+  streak        Int     @default(0)
+  completed     Boolean @default(false)
+  lastCompleted String?
+}
+
+model PrayerRecord {
+  date            String   @id // ISO date format: YYYY-MM-DD
+  completedGoals  String   // JSON string of prayer goal IDs completed
+  totalPrayerTime Int      @default(0) // Total prayer time in seconds
+}

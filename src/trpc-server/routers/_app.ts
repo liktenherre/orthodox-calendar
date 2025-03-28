@@ -1,7 +1,12 @@
 import { saintImageService } from "@/services/saintImageService";
 import { DaySchema, DaySchemaLite } from "@/types/orthocal-api";
 import * as trpcNext from "@trpc/server/adapters/next";
-import { format } from "date-fns";
+import {
+  format,
+  isYesterday,
+  parseISO,
+  differenceInCalendarDays,
+} from "date-fns";
 import { z } from "zod";
 import prisma from "~/prisma/prismaClient";
 import { procedure, router } from "../trpc";
@@ -176,6 +181,7 @@ export const appRouter = router({
         }
 
         const data: DaySchemaLite[] = await response.json();
+        console.log(JSON.stringify(data, null, 2));
         return data;
       } catch (error) {
         console.error("Error fetching Orthodox calendar month data:", error);
@@ -252,8 +258,9 @@ export const appRouter = router({
     .mutation(async ({ input }) => {
       try {
         const today = format(new Date(), "yyyy-MM-dd");
+        const todayDate = parseISO(today);
 
-        // Update the goal completion status
+        // Fetch the goal first to check its current state
         const goal = await prisma.prayerGoal.findUnique({
           where: { id: input.goalId },
         });
@@ -262,13 +269,65 @@ export const appRouter = router({
           throw new Error("Goal not found");
         }
 
-        // Update the goal
+        let newStreak = goal.streak;
+        let newLastCompleted = goal.lastCompleted;
+
+        if (input.completed) {
+          // Only update if not already marked completed today
+          if (goal.lastCompleted !== today) {
+            newLastCompleted = today;
+            const lastCompletedDate = goal.lastCompleted
+              ? parseISO(goal.lastCompleted)
+              : null;
+
+            if (goal.goal === "Daily") {
+              // If it's a daily goal and was completed yesterday, increment streak
+              if (lastCompletedDate && isYesterday(lastCompletedDate)) {
+                newStreak = goal.streak + 1;
+              } else {
+                // Otherwise, start streak at 1
+                newStreak = 1;
+              }
+            } else {
+              // For non-daily goals, incrementing might depend on specific rules,
+              // For now, let's just increment if completed. Consider adding more logic based on goal type ("Weekly", etc.)
+              newStreak = goal.streak + 1; // Simple increment for now
+            }
+          }
+          // If already completed today, streak and lastCompleted remain unchanged.
+        } else {
+          // If un-completing a goal marked completed today
+          if (goal.lastCompleted === today) {
+            newLastCompleted = goal.lastCompleted; // Keep today's date for now, streak resets below if needed
+            // If it was a daily goal, and uncompleted, the streak might need adjustment
+            // depending on whether the *previous* day was completed.
+            // For simplicity now, we'll let the nightly/on-load streak check handle full resets.
+            // Let's revert the streak increment that happened *today*.
+            const lastCompletedDate = goal.lastCompleted
+              ? parseISO(goal.lastCompleted)
+              : null;
+            if (lastCompletedDate && isYesterday(lastCompletedDate)) {
+              newStreak = goal.streak; // Revert today's increment
+            } else {
+              // If the streak started today, resetting it means going back to 0
+              newStreak = 0;
+            }
+            // Mark as not completed today by setting lastCompleted to null or previous date
+            // Finding the *actual* previous completion date is complex, let's set to null
+            // The updateStreaks function will handle gaps correctly.
+            newLastCompleted = null; // Or find the actual previous date if important
+          }
+          // If un-completing a goal completed on a previous day, streak is handled by updateStreaks.
+          // No change to streak or lastCompleted here.
+        }
+
+        // Update the goal in the database
         const updatedGoal = await prisma.prayerGoal.update({
           where: { id: input.goalId },
           data: {
-            completed: input.completed,
-            lastCompleted: input.completed ? today : goal.lastCompleted,
-            streak: input.completed ? goal.streak + 1 : goal.streak,
+            completed: input.completed && goal.lastCompleted === today, // Mark completed only if action is 'complete' and it's for today
+            lastCompleted: newLastCompleted,
+            streak: newStreak,
           },
         });
 
@@ -438,7 +497,7 @@ export const appRouter = router({
       }
     }),
 
-  prayer: prayerRouter, // Merge the prayer router
+  prayer: prayerRouter,
 });
 
 export type AppRouter = typeof appRouter;

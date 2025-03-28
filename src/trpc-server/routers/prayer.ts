@@ -1,93 +1,9 @@
-import { DaySchema, DaySchemaLite } from "@/types/orthocal-api";
 import { format } from "date-fns";
 import { z } from "zod";
 import prisma from "~/prisma/prismaClient";
 import { procedure, router } from "../trpc";
 
 // Prayer tracking types
-export interface PrayerGoal {
-  id: string;
-  name: string;
-  goal: string; // "Daily", "Weekly", etc.
-  streak: number;
-  completed: boolean;
-  lastCompleted: string | null; // ISO date string
-}
-
-export interface PrayerRecord {
-  date: string; // ISO date string (YYYY-MM-DD)
-  completedGoals: string[]; // Array of prayer goal IDs completed on this date
-  totalPrayerTime: number; // Total prayer time in seconds
-}
-
-// Helper function to update prayer streaks
-const updateStreaks = async (): Promise<void> => {
-  try {
-    // First, update Prisma schema by generating a migration
-    // npx prisma migrate dev --name add_prayer_tracking
-
-    const goals = await prisma.prayerGoal.findMany();
-    const records = await prisma.prayerRecord.findMany();
-    const today = format(new Date(), "yyyy-MM-dd");
-
-    // Create a map for faster lookups
-    const recordsMap = records.reduce((acc, record) => {
-      const completedGoals = JSON.parse(record.completedGoals);
-      acc[record.date] = {
-        ...record,
-        completedGoals,
-      };
-      return acc;
-    }, {} as Record<string, any>);
-
-    // Reset completed status if it's a new day
-    for (const goal of goals) {
-      let { streak, completed, lastCompleted } = goal;
-
-      // Check if already completed today
-      if (lastCompleted === today) {
-        continue;
-      }
-
-      // Get the record for today
-      const todayRecord = recordsMap[today];
-      const isCompletedToday = todayRecord?.completedGoals.includes(goal.id);
-
-      // Reset completed status
-      completed = isCompletedToday || false;
-
-      // Update streak based on completion status
-      if (isCompletedToday) {
-        streak += 1;
-        lastCompleted = today;
-      } else if (goal.goal === "Daily" && lastCompleted) {
-        // For daily goals, break streak if a day was missed
-        const lastCompletedDate = new Date(lastCompleted);
-        const yesterday = new Date();
-        yesterday.setDate(yesterday.getDate() - 1);
-
-        if (
-          format(lastCompletedDate, "yyyy-MM-dd") !==
-          format(yesterday, "yyyy-MM-dd")
-        ) {
-          streak = 0;
-        }
-      }
-
-      // Update the goal in the database
-      await prisma.prayerGoal.update({
-        where: { id: goal.id },
-        data: {
-          streak,
-          completed,
-          lastCompleted,
-        },
-      });
-    }
-  } catch (error) {
-    console.error("Error updating streaks:", error);
-  }
-};
 
 export const prayerRouter = router({
   // Prayer Tracker procedures
@@ -324,3 +240,72 @@ export const prayerRouter = router({
       }
     }),
 });
+
+// Helper function to update prayer streaks
+const updateStreaks = async (): Promise<void> => {
+  try {
+    // First, update Prisma schema by generating a migration
+    // npx prisma migrate dev --name add_prayer_tracking
+
+    const goals = await prisma.prayerGoal.findMany();
+    const records = await prisma.prayerRecord.findMany();
+    const today = format(new Date(), "yyyy-MM-dd");
+
+    // Create a map for faster lookups
+    const recordsMap = records.reduce((acc, record) => {
+      const completedGoals = JSON.parse(record.completedGoals);
+      acc[record.date] = {
+        ...record,
+        completedGoals,
+      };
+      return acc;
+    }, {} as Record<string, any>);
+
+    // Reset completed status if it's a new day
+    for (const goal of goals) {
+      let { streak, completed, lastCompleted } = goal;
+
+      // Check if already completed today
+      if (lastCompleted === today) {
+        continue;
+      }
+
+      // Get the record for today
+      const todayRecord = recordsMap[today];
+      const isCompletedToday = todayRecord?.completedGoals.includes(goal.id);
+
+      // Reset completed status
+      completed = isCompletedToday || false;
+
+      // Update streak based on completion status
+      if (isCompletedToday) {
+        streak += 1;
+        lastCompleted = today;
+      } else if (goal.goal === "Daily" && lastCompleted) {
+        // For daily goals, break streak if a day was missed
+        const lastCompletedDate = new Date(lastCompleted);
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+
+        if (
+          format(lastCompletedDate, "yyyy-MM-dd") !==
+          format(yesterday, "yyyy-MM-dd")
+        ) {
+          streak = 0;
+        }
+      }
+
+      // Update the goal in the database
+      await prisma.prayerGoal.update({
+        where: { id: goal.id },
+        data: {
+          streak,
+          completed,
+          lastCompleted,
+        },
+      });
+    }
+  } catch (error) {
+    console.error("Error updating streaks:", error);
+  }
+};

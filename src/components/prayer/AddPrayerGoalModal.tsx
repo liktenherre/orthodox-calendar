@@ -3,6 +3,7 @@ import { View, Modal, TextInput, Pressable, Alert } from "react-native";
 import { useThemeColors } from "@/utils/useThemeColors";
 import { P, H3 } from "@/components/ui/typography";
 import { Button } from "@/components/ui/button";
+import { Ionicons } from "@expo/vector-icons";
 
 // Modal for adding a new prayer goal
 const AddPrayerGoalModal = ({
@@ -74,10 +75,22 @@ const AddPrayerGoalModal = ({
 
           <View className="flex-row justify-end gap-2">
             <Button variant="outline" onPress={onClose}>
-              Cancel
+              <Ionicons
+                name="close-circle-outline"
+                size={18}
+                color={colors.foreground}
+                className="mr-2"
+              />
+              <P>Cancel</P>
             </Button>
             <Button variant="default" onPress={handleAdd}>
-              Add Prayer
+              <Ionicons
+                name="add-circle-outline"
+                size={18}
+                color={colors.primaryForeground}
+                className="mr-2"
+              />
+              <P className="text-primary-foreground">Add Prayer</P>
             </Button>
           </View>
         </View>

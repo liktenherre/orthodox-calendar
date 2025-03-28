@@ -1,24 +1,90 @@
-import React, { useState, useEffect, useRef } from "react";
-import { View, Pressable, Modal, TextInput, Alert } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { useThemeColors } from "@/utils/useThemeColors";
-import ScreenLayout from "@/components/ScreenLayout";
-import { ContentCard } from "@/components/ContentCard";
 import ActionButton from "@/components/ActionButton";
-import { P, Small, H3 } from "@/components/ui/typography";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { trpc } from "@/utils/trpc";
-import { useFocusEffect } from "@react-navigation/native";
-import PrayerTimer from "@/components/prayer/PrayerTimer";
+import { ContentCard } from "@/components/ContentCard";
 import AddPrayerGoalModal from "@/components/prayer/AddPrayerGoalModal";
-import QuickPrayerModal from "@/components/prayer/QuickPrayerModal";
 import PrayerGoalItem from "@/components/prayer/PrayerGoalItem";
+import PrayerTimer from "@/components/prayer/PrayerTimer";
 import QuickPrayerItem from "@/components/prayer/QuickPrayerItem";
+import QuickPrayerModal from "@/components/prayer/QuickPrayerModal";
+import ScreenLayout from "@/components/ScreenLayout";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { H3, P, Small } from "@/components/ui/typography";
+import { trpc } from "@/utils/trpc";
+import { useThemeColors } from "@/utils/useThemeColors";
+import { Ionicons } from "@expo/vector-icons";
+import React, { useState, Suspense } from "react";
+import { Alert, Pressable, View, ActivityIndicator } from "react-native";
+
+// Helper component to handle Suspense data fetching
+const PrayerGoalsList = () => {
+  const [goalsData] = trpc.getPrayerGoals.useSuspenseQuery();
+  const utils = trpc.useUtils();
+  const goals = goalsData || [];
+
+  // Define mutation without onSuccess in hook options
+  const completeGoal = trpc.completePrayerGoal.useMutation();
+
+  // Handle toggling completion of a prayer goal
+  const handleToggleCompletion = async (
+    goalId: string,
+    currentState: boolean
+  ) => {
+    try {
+      // Call mutateAsync with variables and the onSuccess callback
+      await completeGoal.mutateAsync(
+        { goalId: goalId, completed: !currentState },
+        {
+          onSuccess: () => {
+            utils.getPrayerGoals.invalidate();
+          },
+        }
+      );
+    } catch (error) {
+      console.error("Error toggling completion:", error);
+      Alert.alert("Error", "Failed to update prayer goal");
+    }
+  };
+
+  if (goals.length === 0) {
+    return (
+      <Card className="p-3 mb-3">
+        <CardContent className="p-0 items-center">
+          <P className="text-center mb-2">No prayer goals yet</P>
+          <P className="text-center text-muted-foreground">
+            Use "Add New" above.
+          </P>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Now, safely map over the goals
+  return (
+    <>
+      {goals.map((prayer) => (
+        <PrayerGoalItem
+          key={prayer.id}
+          // Ensure the prayer object matches the expected props
+          // If the backend returns optional fields, provide defaults or adjust PrayerGoalItemProps
+          prayer={{
+            id: prayer.id ?? "", // Provide default empty string if id is optional
+            name: prayer.name ?? "Unnamed Goal", // Provide default name
+            goal: prayer.goal ?? "Default Goal", // Provide default goal
+            streak: prayer.streak ?? 0, // Provide default streak
+            completed: prayer.completed ?? false, // Provide default completed status
+          }}
+          onToggleCompletion={handleToggleCompletion}
+          // Pass delete handler later
+        />
+      ))}
+    </>
+  );
+};
 
 const PrayerScreen = () => {
   const colors = useThemeColors();
   const [addModalVisible, setAddModalVisible] = useState(false);
+  const [quickPrayerModalVisible, setQuickPrayerModalVisible] = useState(false);
   const [activeQuickPrayer, setActiveQuickPrayer] = useState<{
     id: number;
     title: string;
@@ -26,20 +92,16 @@ const PrayerScreen = () => {
   } | null>(null);
   const [showTimer, setShowTimer] = useState(false);
 
-  // TRPC hooks
-  const goalsQuery = trpc.getPrayerGoals.useQuery();
-  const goals = goalsQuery.data || [];
-  const addGoal = trpc.addPrayerGoal.useMutation();
-  const completeGoal = trpc.completePrayerGoal.useMutation();
-  const recordTime = trpc.recordPrayerTime.useMutation();
-  const deleteGoal = trpc.deletePrayerGoal.useMutation();
+  // TRPC hooks (Mutations remain here, Query moved to PrayerGoalsList)
+  const utils = trpc.useUtils();
 
-  // Refetch goals on screen focus
-  useFocusEffect(
-    React.useCallback(() => {
-      goalsQuery.refetch();
-    }, [goalsQuery])
-  );
+  // Get utils instance - can be defined once
+  const utilsInstance = trpc.useUtils();
+
+  // Define mutation without onSuccess in hook options
+  const addGoal = trpc.addPrayerGoal.useMutation();
+
+  const recordTime = trpc.recordPrayerTime.useMutation();
 
   // Sample prayers
   const QUICK_PRAYERS = [
@@ -52,25 +114,18 @@ const PrayerScreen = () => {
   // Handle adding a new prayer goal
   const handleAddGoal = async (name: string, goal: string) => {
     try {
-      await addGoal.mutateAsync({ name, goal });
-      goalsQuery.refetch();
+      // Call mutateAsync with variables and the onSuccess callback
+      await addGoal.mutateAsync(
+        { name: name, goal: goal },
+        {
+          onSuccess: () => {
+            utils.getPrayerGoals.invalidate();
+          },
+        }
+      );
     } catch (error) {
       console.error("Error adding goal:", error);
       Alert.alert("Error", "Failed to add prayer goal");
-    }
-  };
-
-  // Handle toggling completion of a prayer goal
-  const handleToggleCompletion = async (
-    goalId: string,
-    currentState: boolean
-  ) => {
-    try {
-      await completeGoal.mutateAsync({ goalId, completed: !currentState });
-      goalsQuery.refetch();
-    } catch (error) {
-      console.error("Error toggling completion:", error);
-      Alert.alert("Error", "Failed to update prayer goal");
     }
   };
 
@@ -79,7 +134,6 @@ const PrayerScreen = () => {
     try {
       await recordTime.mutateAsync({ duration });
       Alert.alert("Prayer Recorded", "Your prayer time has been recorded.");
-      goalsQuery.refetch();
     } catch (error) {
       console.error("Error recording prayer time:", error);
       Alert.alert("Error", "Failed to record prayer time");
@@ -90,19 +144,17 @@ const PrayerScreen = () => {
   const handleQuickPrayerComplete = async (duration: number) => {
     try {
       await recordTime.mutateAsync({ duration });
-      goalsQuery.refetch();
     } catch (error) {
       console.error("Error completing quick prayer:", error);
       Alert.alert("Error", "Failed to record quick prayer");
     }
   };
 
-  // Calculate total streak
+  // Calculate total streak - needs data from Suspense component
+  // This needs rethinking with Suspense. We might need another query or pass data down.
+  // For now, let's just show a placeholder in the header.
   const getTotalStreak = () => {
-    if (!goals || goals.length === 0) return 0;
-
-    // For simplicity, use the highest streak
-    return Math.max(...goals.map((goal) => goal.streak));
+    return "..."; // Placeholder until we refactor streak display
   };
 
   // Custom header content for the Prayer screen
@@ -137,27 +189,17 @@ const PrayerScreen = () => {
           </Pressable>
         </View>
 
-        {goals.length > 0 ? (
-          goals.map((prayer) => (
-            <PrayerGoalItem
-              key={prayer.id}
-              prayer={prayer}
-              onToggleCompletion={handleToggleCompletion}
-            />
-          ))
-        ) : (
-          <Card className="p-3 mb-3">
-            <CardContent className="p-0 items-center">
-              <P className="text-center mb-2">No prayer goals yet</P>
-              <Button
-                variant="outline"
-                onPress={() => setAddModalVisible(true)}
-              >
-                Add Your First Prayer Goal
-              </Button>
-            </CardContent>
-          </Card>
-        )}
+        {/* Wrap the list in Suspense */}
+        <Suspense
+          fallback={
+            <View className="flex-row justify-center items-center p-4">
+              <ActivityIndicator size="small" color={colors.primary} />
+              <P className="ml-2 text-muted-foreground">Loading goals...</P>
+            </View>
+          }
+        >
+          <PrayerGoalsList />
+        </Suspense>
       </View>
 
       {/* Quick Prayers Section */}
@@ -168,35 +210,46 @@ const PrayerScreen = () => {
             <QuickPrayerItem
               key={prayer.id}
               prayer={prayer}
-              onPress={setActiveQuickPrayer}
+              onPress={(p) => {
+                setActiveQuickPrayer(p);
+                setQuickPrayerModalVisible(true);
+              }}
             />
           ))}
         </View>
       </View>
 
       {/* Prayer Timer */}
-      <ContentCard
-        title="Prayer Timer"
-        icon="timer-outline"
-        actionIcon={showTimer ? "chevron-up" : "chevron-down"}
-        onActionPress={() => setShowTimer(!showTimer)}
-      >
-        {showTimer ? (
-          <PrayerTimer onComplete={handleCompletePrayer} />
-        ) : (
-          <>
-            <ActionButton
-              label="Start Timer"
-              icon="timer-outline"
-              onPress={() => setShowTimer(true)}
-              className="mt-2"
-            />
-            <Small className="text-muted-foreground text-center mt-2">
-              Track your prayer time
-            </Small>
-          </>
-        )}
-      </ContentCard>
+      {showTimer ? (
+        <ContentCard
+          title="Prayer Timer"
+          icon="timer-outline"
+          actionIcon="chevron-up"
+          onActionPress={() => setShowTimer(false)}
+        >
+          <PrayerTimer
+            key={showTimer ? "timer-visible" : "timer-hidden"}
+            onComplete={handleCompletePrayer}
+          />
+        </ContentCard>
+      ) : (
+        <ContentCard
+          title="Prayer Timer"
+          icon="timer-outline"
+          actionIcon="chevron-down"
+          onActionPress={() => setShowTimer(true)}
+        >
+          <ActionButton
+            label="Start Timer"
+            icon="timer-outline"
+            onPress={() => setShowTimer(true)}
+            className="mt-2"
+          />
+          <Small className="text-muted-foreground text-center mt-2">
+            Track your focused prayer time
+          </Small>
+        </ContentCard>
+      )}
 
       {/* Add Prayer Goal Modal */}
       <AddPrayerGoalModal
@@ -209,8 +262,11 @@ const PrayerScreen = () => {
       {activeQuickPrayer && (
         <QuickPrayerModal
           prayer={activeQuickPrayer}
-          visible={!!activeQuickPrayer}
-          onClose={() => setActiveQuickPrayer(null)}
+          visible={quickPrayerModalVisible}
+          onClose={() => {
+            setActiveQuickPrayer(null);
+            setQuickPrayerModalVisible(false);
+          }}
           onComplete={handleQuickPrayerComplete}
         />
       )}

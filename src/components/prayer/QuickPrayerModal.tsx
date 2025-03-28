@@ -3,6 +3,7 @@ import { View, Modal } from "react-native";
 import { useThemeColors } from "@/utils/useThemeColors";
 import { P, H3 } from "@/components/ui/typography";
 import { Button } from "@/components/ui/button";
+import { Ionicons } from "@expo/vector-icons";
 
 // Quick Prayer Modal
 const QuickPrayerModal = ({
@@ -49,10 +50,22 @@ const QuickPrayerModal = ({
 
           <View className="flex-row justify-center gap-2">
             <Button variant="outline" onPress={onClose}>
-              Cancel
+              <Ionicons
+                name="close-circle-outline"
+                size={18}
+                color={colors.foreground}
+                className="mr-2"
+              />
+              <P>Cancel</P>
             </Button>
             <Button variant="default" onPress={handleComplete}>
-              Complete
+              <Ionicons
+                name="checkmark-circle-outline"
+                size={18}
+                color={colors.primaryForeground}
+                className="mr-2"
+              />
+              <P className="text-primary-foreground">Complete</P>
             </Button>
           </View>
         </View>

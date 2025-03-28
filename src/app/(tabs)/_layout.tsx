@@ -29,41 +29,28 @@ export default function AppTabs() {
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.mutedForeground,
+        tabBarInactiveTintColor: colors.accent,
         tabBarStyle: {
-          borderTopWidth: 1,
-          borderTopColor: colors.border,
           backgroundColor: colors.background,
-          elevation: 0,
-          paddingBottom: 8,
-          paddingTop: 8,
+          borderTopColor: colors.border,
         },
         headerStyle: {
-          backgroundColor: colors.background,
-          elevation: 0,
-          shadowOpacity: 0,
-          borderBottomWidth: 0,
+          backgroundColor: colors.primary,
         },
-        headerTitleStyle: {
-          fontFamily: "serif", // Byzantine-inspired font styling
-          fontSize: 20,
-          color: colors.foreground,
-        },
-        headerRight: renderThemeToggle,
+        headerTintColor: colors.primaryForeground,
       }}
     >
       <Tabs.Screen
-        name="index" // This maps to src/app/index.tsx
+        name="index"
         options={{
           title: "Today",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="today-outline" size={size} color={color} />
           ),
-          headerTitle: "Orthodox Daily",
         }}
       />
       <Tabs.Screen
-        name="calendar" // This will map to src/app/calendar.tsx
+        name="calendar"
         options={{
           title: "Calendar",
           tabBarIcon: ({ color, size }) => (
@@ -72,16 +59,16 @@ export default function AppTabs() {
         }}
       />
       <Tabs.Screen
-        name="prayer" // This will map to src/app/prayer.tsx
+        name="prayer"
         options={{
           title: "Prayer",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="book-outline" size={size} color={color} />
+            <Ionicons name="flame-outline" size={size} color={color} />
           ),
         }}
       />
       <Tabs.Screen
-        name="community" // This will map to src/app/community.tsx
+        name="community"
         options={{
           title: "Community",
           tabBarIcon: ({ color, size }) => (
@@ -90,12 +77,18 @@ export default function AppTabs() {
         }}
       />
       <Tabs.Screen
-        name="profile" // This will map to src/app/profile.tsx
+        name="profile"
         options={{
           title: "Profile",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person-outline" size={size} color={color} />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="theme-test"
+        options={{
+          href: null, // Hide this tab from the tab bar
         }}
       />
     </Tabs>

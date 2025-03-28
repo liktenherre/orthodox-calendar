@@ -3,57 +3,57 @@
 @tailwind utilities;
 
 @layer base {
-  /* Single Dark Theme Inspired by Orthodox Aesthetics */
+  /* Theme inspired by Living Army design */
   :root {
     /* Base */
-    --background: 0 0% 0%; /* Black */
-    --foreground: 0 0% 100%; /* White */
+    --background: 0 0% 12%; /* #1E1E1E - Dark charcoal background */
+    --foreground: 39 13% 91%; /* #EEECE1 - Off-white/cream text */
 
     /* Cards & Popovers */
-    --card: 240 5% 5%; /* Very dark gray (near black) */
-    --card-foreground: 0 0% 100%; /* White */
-    --popover: 240 5% 10%; /* Slightly lighter dark gray */
-    --popover-foreground: 0 0% 100%; /* White */
+    --card: 0 0% 15%; /* #262626 - Slightly lighter than background */
+    --card-foreground: 39 13% 91%; /* #EEECE1 - Off-white/cream text */
+    --popover: 0 0% 18%; /* #2E2E2E - Slightly lighter than card */
+    --popover-foreground: 39 13% 91%; /* #EEECE1 - Off-white/cream text */
 
-    /* Primary: Byzantine Gold */
-    --primary: 43 100% 50%; /* #ffc107 - Adjusted gold for better visibility */
-    --primary-foreground: 0 0% 0%; /* Black for contrast on gold */
+    /* Primary: Terracotta/copper */
+    --primary: 17 57% 53%; /* #D56B3B - Terracotta/copper */
+    --primary-foreground: 39 13% 91%; /* #EEECE1 - Off-white/cream */
 
-    /* Accent: Deep Red */
-    --accent: 0 70% 35%; /* #941c1c - Deep red */
-    --accent-foreground: 0 0% 100%; /* White */
+    /* Accent: Cream/Off-white */
+    --accent: 39 13% 91%; /* #EEECE1 - Off-white/cream */
+    --accent-foreground: 0 0% 12%; /* #1E1E1E - Dark charcoal */
 
     /* Secondary & Muted Grays */
-    --secondary: 240 5% 15%; /* Dark Gray */
-    --secondary-foreground: 0 0% 100%; /* White */
-    --muted: 240 5% 25%; /* Medium Dark Gray */
-    --muted-foreground: 0 0% 80%; /* Off-white/Light Gray */
+    --secondary: 0 0% 20%; /* #333333 - Dark Gray */
+    --secondary-foreground: 39 13% 91%; /* #EEECE1 - Off-white/cream */
+    --muted: 0 0% 25%; /* #404040 - Medium Dark Gray */
+    --muted-foreground: 39 10% 80%; /* #DBDACF - Lighter cream */
 
     /* Destructive */
-    --destructive: 0 70% 50%; /* #dc2626 - Brighter red */
-    --destructive-foreground: 0 0% 100%; /* White */
+    --destructive: 17 80% 45%; /* #C63A1E - Darker terracotta */
+    --destructive-foreground: 39 13% 91%; /* #EEECE1 - Off-white/cream */
 
     /* Borders, Inputs, Rings */
-    --border: 240 5% 15%; /* Dark Gray */
-    --input: 240 5% 15%; /* Dark Gray */
-    --ring: 43 100% 50%; /* Gold for focus rings */
+    --border: 0 0% 20%; /* #333333 - Dark Gray */
+    --input: 0 0% 20%; /* #333333 - Dark Gray */
+    --ring: 17 57% 53%; /* #D56B3B - Terracotta/copper */
 
     /* Specific Colors */
-    --byzantine-gold: 43 100% 50%; /* Consistent Gold */
+    --terracotta: 17 57% 53%; /* #D56B3B - Terracotta/copper */
 
-    /* Calendar Colors (Adjusted for Dark Theme) */
-    --feast-day: 210 100% 35%; /* Deeper Blue */
-    --major-feast: 0 70% 35%; /* Deep Red (same as accent) */
-    --fast-day: 260 84% 40%; /* Deeper Purple */
-    --strict-fast: 0 70% 50%; /* Brighter Red (same as destructive) */
+    /* Calendar Colors (Adjusted for New Theme) */
+    --feast-day: 17 57% 53%; /* #D56B3B - Terracotta/copper */
+    --major-feast: 17 80% 45%; /* #C63A1E - Darker terracotta */
+    --fast-day: 0 0% 25%; /* #404040 - Medium Dark Gray */
+    --strict-fast: 0 0% 15%; /* #262626 - Dark Gray (same as card) */
 
     --radius: 0.5rem;
 
     /* Chart colors (Updated Palette) */
-    --chart-1: 43 100% 50%; /* Gold (Primary) */
-    --chart-2: 0 70% 35%; /* Red (Accent) */
-    --chart-3: 210 100% 35%; /* Blue (Feast Day) */
-    --chart-4: 260 84% 40%; /* Purple (Fast Day) */
-    --chart-5: 0 0% 80%; /* Light Gray (Muted Foreground) */
+    --chart-1: 17 57% 53%; /* #D56B3B - Terracotta/copper */
+    --chart-2: 39 13% 91%; /* #EEECE1 - Off-white/cream */
+    --chart-3: 0 0% 20%; /* #333333 - Dark Gray */
+    --chart-4: 0 0% 30%; /* #4D4D4D - Light Gray */
+    --chart-5: 0 0% 50%; /* #808080 - Medium Gray */
   }
 }

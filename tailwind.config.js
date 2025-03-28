@@ -50,16 +50,16 @@ module.exports = {
           "strict-fast": "hsl(var(--strict-fast))",
         },
 
-        // Byzantine gold color
-        "byzantine-gold": "hsl(var(--byzantine-gold))",
+        // Terracotta color (replaced byzantine-gold)
+        terracotta: "hsl(var(--terracotta))",
       },
 
-      // Gradient presets for the app
+      // Gradient presets for the app - updated for new theme
       backgroundImage: {
         "primary-gradient":
-          "linear-gradient(to bottom right, hsl(var(--primary)), hsl(var(--accent)))",
+          "linear-gradient(to bottom right, hsl(var(--primary)), hsl(var(--muted)))",
         "header-gradient":
-          "linear-gradient(to bottom, hsl(var(--primary)), hsl(var(--accent)))",
+          "linear-gradient(to bottom, hsl(var(--primary)), hsl(var(--background)))",
       },
     },
   },

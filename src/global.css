@@ -11,12 +11,12 @@
     --popover: 0 0% 100%;
     --popover-foreground: 240 33% 15%;
 
-    /* Indigo primary color */
-    --primary: 244 76% 58%; /* #6366f1 - Indigo 500 */
+    /* Primary: Violet 700 */
+    --primary: 260 84% 63%; /* #7c3aed */
     --primary-foreground: 0 0% 100%;
 
-    /* Purple for accents */
-    --accent: 260 84% 63%; /* #8b5cf6 - Purple 500 */
+    /* Accent: Slate 700 */
+    --accent: 215 28% 27%; /* #334155 */
     --accent-foreground: 0 0% 100%;
 
     /* Secondary colors */
@@ -30,7 +30,7 @@
     --destructive-foreground: 0 0% 98%;
     --border: 244 76% 90%;
     --input: 244 76% 90%;
-    --ring: 244 76% 58%;
+    --ring: 260 84% 63%; /* Updated ring to match new primary */
 
     /* Calendar specific colors */
     --feast-day: 210 100% 85%; /* Light blue for feast days */
@@ -44,9 +44,9 @@
     --radius: 0.5rem;
 
     /* Chart colors */
-    --chart-1: 244 76% 58%;
-    --chart-2: 260 84% 63%;
-    --chart-3: 43 100% 60%;
+    --chart-1: 260 84% 63%; /* Updated to match new primary */
+    --chart-2: 43 100% 60%; /* Byzantine gold */
+    --chart-3: 215 28% 27%; /* Updated to match new accent */
     --chart-4: 0 84% 60%;
     --chart-5: 220 100% 60%;
   }
@@ -59,16 +59,16 @@
     --popover: 240 33% 12%;
     --popover-foreground: 210 20% 98%;
 
-    /* Indigo primary in dark mode */
-    --primary: 244 76% 58%;
+    /* Primary: Violet 800 */
+    --primary: 260 84% 51%; /* #6d28d9 */
     --primary-foreground: 0 0% 100%;
 
-    /* Purple accent in dark mode */
-    --accent: 260 84% 63%;
+    /* Accent: Slate 800 */
+    --accent: 215 28% 17%; /* #1e293b */
     --accent-foreground: 0 0% 100%;
 
     /* Secondary colors in dark mode */
-    --secondary: 244 76% 25%;
+    --secondary: 260 84% 25%;
     --secondary-foreground: 210 20% 98%;
 
     /* Other UI colors in dark mode */
@@ -78,7 +78,7 @@
     --destructive-foreground: 0 0% 98%;
     --border: 240 33% 20%;
     --input: 240 33% 20%;
-    --ring: 244 76% 58%;
+    --ring: 260 84% 51%; /* Updated ring to match new dark primary */
 
     /* Calendar colors in dark mode */
     --feast-day: 210 100% 30%;
@@ -90,9 +90,9 @@
     --byzantine-gold: 43 100% 50%;
 
     /* Chart colors */
-    --chart-1: 244 76% 58%;
-    --chart-2: 260 84% 63%;
-    --chart-3: 43 100% 60%;
+    --chart-1: 260 84% 51%; /* Updated to match new dark primary */
+    --chart-2: 43 100% 60%; /* Byzantine gold */
+    --chart-3: 215 28% 17%; /* Updated to match new dark accent */
     --chart-4: 0 84% 60%;
     --chart-5: 220 100% 60%;
   }

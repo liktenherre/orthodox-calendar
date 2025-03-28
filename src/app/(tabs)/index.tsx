@@ -11,44 +11,39 @@ import { ContentCard } from "@/components/ContentCard";
 import ActionButton from "@/components/ActionButton";
 import { P, Muted, Small } from "@/components/ui/typography";
 import { SaintCard } from "@/components/SaintCard";
+import { FastingIcon } from "@/components/FastingIcon";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
 
-const FastingIcon = ({
-  type,
-  exception,
-}: {
-  type: string;
-  exception?: string;
-}) => {
-  // Map fasting levels to icons and colors
-  const getFastingInfo = (fastLevel: string) => {
-    const levels: Record<
-      string,
-      { icon: keyof typeof Ionicons.glyphMap; color: string }
-    > = {
-      "Strict Fast": { icon: "close-circle", color: "text-red-500" },
-      "Lenten Fast": { icon: "remove-circle", color: "text-orange-500" },
-      "Wine and Oil": { icon: "wine", color: "text-yellow-500" },
-      "Fish, Wine, and Oil": { icon: "fish", color: "text-green-500" },
-      "No Fast": { icon: "restaurant", color: "text-green-500" },
-    };
-
-    return levels[fastLevel] || { icon: "help-circle", color: "text-gray-500" };
-  };
-
-  const { icon, color } = getFastingInfo(type);
-
-  return (
-    <View className="flex-row items-center space-x-2 bg-black/20 rounded-full px-3 py-1.5">
-      <Ionicons name={icon} size={16} color="white" />
-      <P className={`text-white text-sm ${color}`}>
-        {type}
-        {exception ? ` (${exception})` : ""}
-      </P>
-    </View>
-  );
+// Explanations for Reading Sources
+const READING_SOURCE_EXPLANATIONS: Record<string, string> = {
+  Vespers: "Evening prayers, typically read in the late afternoon or evening.",
+  Matins: "Morning prayers, often read very early or the night before.",
+  Liturgy:
+    "Readings for the Divine Liturgy service (main Sunday/Feast service).",
+  "1st Hour": "Prayers read around 7 AM.",
+  "3rd Hour": "Prayers read around 9 AM.",
+  "6th Hour": "Prayers read around Noon.",
+  "9th Hour": "Prayers read around 3 PM.",
 };
 
-// New component for displaying each reading item
+// Explanations for Feast Levels (simplified based on common descriptions)
+const FEAST_LEVEL_EXPLANATIONS: Record<string, string> = {
+  "Red cross in half circle":
+    "Vigil Rank Feast: Highest rank, often involves an All-Night Vigil service.",
+  "Red cross":
+    "Polyeleos Rank Feast: Major feast, includes special hymns (Polyeleos).",
+  "Red squigg (doxology typikon symbol)":
+    "Great Doxology Rank Feast: Significant feast where the Great Doxology is sung.",
+  "Six Stichera":
+    "Six Stichera Rank Feast: Lesser feast marked by specific hymn structures.",
+  // Add more levels if needed based on API responses
+};
+
+// Updated ReadingItem component with Tooltip triggered by info icon
 const ReadingItem = ({
   reading,
 }: {
@@ -56,6 +51,9 @@ const ReadingItem = ({
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const colors = useThemeColors();
+  const sourceExplanation =
+    READING_SOURCE_EXPLANATIONS[reading.source] ||
+    "Context for this reading source.";
 
   return (
     <View className="mb-4 p-3 border border-border rounded-lg bg-card">
@@ -64,8 +62,27 @@ const ReadingItem = ({
         className="flex-row justify-between items-center active:opacity-70 transition-opacity"
       >
         <View className="flex-1 mr-2">
-          <P className="font-semibold text-card-foreground">
-            {reading.source} - {reading.display}
+          <View className="flex-row items-center space-x-1">
+            <P className="font-semibold text-card-foreground">
+              {reading.source}
+            </P>
+            <Tooltip>
+              <TooltipTrigger>
+                <Ionicons
+                  name="information-circle-outline"
+                  size={16}
+                  color={colors.mutedForeground}
+                />
+              </TooltipTrigger>
+              <TooltipContent className="bg-popover border border-border p-2 rounded">
+                <P className="text-popover-foreground text-sm">
+                  {sourceExplanation}
+                </P>
+              </TooltipContent>
+            </Tooltip>
+          </View>
+          <P className="text-muted-foreground text-sm mt-0.5">
+            - {reading.display}
           </P>
           {reading.description && (
             <Small className="text-muted-foreground mt-1">
@@ -136,17 +153,6 @@ const TodayScreen = () => {
       return "No saint information available";
     }
     return data.saints[0];
-  };
-
-  // Get fasting information
-  const getFastingInfo = (data?: DaySchema) => {
-    if (!data) return "No fasting information available";
-
-    if (data.fast_exception && data.fast_exception_desc) {
-      return `${data.fast_level_desc} (${data.fast_exception_desc})`;
-    }
-
-    return data.fast_level_desc || "No fasting information available";
   };
 
   // Get all saints for the day
@@ -227,7 +233,7 @@ const TodayScreen = () => {
         />
       </ContentCard>
 
-      {/* Feast Information (if applicable) */}
+      {/* Feast Information (if applicable) - Added Tooltip for level */}
       {todayData?.feasts && todayData.feasts.length > 0 && (
         <ContentCard
           title="Feast Day"
@@ -240,9 +246,22 @@ const TodayScreen = () => {
                 • {feast}
               </P>
             ))}
-            <Muted className="mt-2 italic">
-              Feast Level: {todayData.feast_level_description}
-            </Muted>
+            {todayData.feast_level_description && (
+              <Tooltip>
+                <TooltipTrigger>
+                  <Muted className="mt-2 italic text-primary underline decoration-dotted">
+                    Feast Level: {todayData.feast_level_description}
+                  </Muted>
+                </TooltipTrigger>
+                <TooltipContent className="bg-popover border border-border p-2 rounded">
+                  <P className="text-popover-foreground text-sm">
+                    {FEAST_LEVEL_EXPLANATIONS[
+                      todayData.feast_level_description
+                    ] || "Explanation for this feast level."}
+                  </P>
+                </TooltipContent>
+              </Tooltip>
+            )}
           </View>
         </ContentCard>
       )}

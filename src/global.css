@@ -3,97 +3,57 @@
 @tailwind utilities;
 
 @layer base {
+  /* Single Dark Theme Inspired by Orthodox Aesthetics */
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 33% 15%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 33% 15%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 33% 15%;
+    /* Base */
+    --background: 0 0% 0%; /* Black */
+    --foreground: 0 0% 100%; /* White */
 
-    /* Primary: Violet 700 */
-    --primary: 260 84% 63%; /* #7c3aed */
-    --primary-foreground: 0 0% 100%;
+    /* Cards & Popovers */
+    --card: 240 5% 5%; /* Very dark gray (near black) */
+    --card-foreground: 0 0% 100%; /* White */
+    --popover: 240 5% 10%; /* Slightly lighter dark gray */
+    --popover-foreground: 0 0% 100%; /* White */
 
-    /* Accent: Slate 700 */
-    --accent: 215 28% 27%; /* #334155 */
-    --accent-foreground: 0 0% 100%;
+    /* Primary: Byzantine Gold */
+    --primary: 43 100% 50%; /* #ffc107 - Adjusted gold for better visibility */
+    --primary-foreground: 0 0% 0%; /* Black for contrast on gold */
 
-    /* Secondary colors */
-    --secondary: 244 76% 95%;
-    --secondary-foreground: 240 33% 15%;
+    /* Accent: Deep Red */
+    --accent: 0 70% 35%; /* #941c1c - Deep red */
+    --accent-foreground: 0 0% 100%; /* White */
 
-    /* Other UI colors */
-    --muted: 244 76% 97%;
-    --muted-foreground: 240 33% 40%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 244 76% 90%;
-    --input: 244 76% 90%;
-    --ring: 260 84% 63%; /* Updated ring to match new primary */
+    /* Secondary & Muted Grays */
+    --secondary: 240 5% 15%; /* Dark Gray */
+    --secondary-foreground: 0 0% 100%; /* White */
+    --muted: 240 5% 25%; /* Medium Dark Gray */
+    --muted-foreground: 0 0% 80%; /* Off-white/Light Gray */
 
-    /* Calendar specific colors */
-    --feast-day: 210 100% 85%; /* Light blue for feast days */
-    --major-feast: 0 100% 90%; /* Light red for major feast days */
-    --fast-day: 260 84% 85%; /* Light purple for fast days */
-    --strict-fast: 0 70% 85%; /* Lighter red for strict fast days */
+    /* Destructive */
+    --destructive: 0 70% 50%; /* #dc2626 - Brighter red */
+    --destructive-foreground: 0 0% 100%; /* White */
 
-    /* Rich Byzantine gold accent */
-    --byzantine-gold: 43 100% 60%; /* #f59e0b - Amber 500 */
+    /* Borders, Inputs, Rings */
+    --border: 240 5% 15%; /* Dark Gray */
+    --input: 240 5% 15%; /* Dark Gray */
+    --ring: 43 100% 50%; /* Gold for focus rings */
+
+    /* Specific Colors */
+    --byzantine-gold: 43 100% 50%; /* Consistent Gold */
+
+    /* Calendar Colors (Adjusted for Dark Theme) */
+    --feast-day: 210 100% 35%; /* Deeper Blue */
+    --major-feast: 0 70% 35%; /* Deep Red (same as accent) */
+    --fast-day: 260 84% 40%; /* Deeper Purple */
+    --strict-fast: 0 70% 50%; /* Brighter Red (same as destructive) */
 
     --radius: 0.5rem;
 
-    /* Chart colors */
-    --chart-1: 260 84% 63%; /* Updated to match new primary */
-    --chart-2: 43 100% 60%; /* Byzantine gold */
-    --chart-3: 215 28% 27%; /* Updated to match new accent */
-    --chart-4: 0 84% 60%;
-    --chart-5: 220 100% 60%;
-  }
-
-  .dark {
-    --background: 240 33% 15%; /* #262640 - Dark blue-gray */
-    --foreground: 210 20% 98%;
-    --card: 240 33% 12%;
-    --card-foreground: 210 20% 98%;
-    --popover: 240 33% 12%;
-    --popover-foreground: 210 20% 98%;
-
-    /* Primary: Violet 800 */
-    --primary: 260 84% 51%; /* #6d28d9 */
-    --primary-foreground: 0 0% 100%;
-
-    /* Accent: Slate 800 */
-    --accent: 215 28% 17%; /* #1e293b */
-    --accent-foreground: 0 0% 100%;
-
-    /* Secondary colors in dark mode */
-    --secondary: 260 84% 25%;
-    --secondary-foreground: 210 20% 98%;
-
-    /* Other UI colors in dark mode */
-    --muted: 240 33% 20%;
-    --muted-foreground: 240 33% 70%;
-    --destructive: 0 84% 50%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 33% 20%;
-    --input: 240 33% 20%;
-    --ring: 260 84% 51%; /* Updated ring to match new dark primary */
-
-    /* Calendar colors in dark mode */
-    --feast-day: 210 100% 30%;
-    --major-feast: 0 100% 30%;
-    --fast-day: 260 84% 30%;
-    --strict-fast: 0 70% 30%;
-
-    /* Byzantine gold in dark mode */
-    --byzantine-gold: 43 100% 50%;
-
-    /* Chart colors */
-    --chart-1: 260 84% 51%; /* Updated to match new dark primary */
-    --chart-2: 43 100% 60%; /* Byzantine gold */
-    --chart-3: 215 28% 17%; /* Updated to match new dark accent */
-    --chart-4: 0 84% 60%;
-    --chart-5: 220 100% 60%;
+    /* Chart colors (Updated Palette) */
+    --chart-1: 43 100% 50%; /* Gold (Primary) */
+    --chart-2: 0 70% 35%; /* Red (Accent) */
+    --chart-3: 210 100% 35%; /* Blue (Feast Day) */
+    --chart-4: 260 84% 40%; /* Purple (Fast Day) */
+    --chart-5: 0 0% 80%; /* Light Gray (Muted Foreground) */
   }
 }

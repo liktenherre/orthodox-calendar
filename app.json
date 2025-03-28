@@ -25,7 +25,8 @@
             "deploymentTarget": "16.0"
           }
         }
-      ]
+      ],
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true

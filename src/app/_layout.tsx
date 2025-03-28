@@ -6,8 +6,8 @@ import { PortalHost } from "@rn-primitives/portal";
 
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
-      <Providers>
+    <Providers>
+      <SafeAreaProvider>
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="day-detail" options={{ presentation: "modal" }} />
@@ -17,7 +17,7 @@ export default function RootLayout() {
           />
         </Stack>
         <PortalHost />
-      </Providers>
-    </SafeAreaProvider>
+      </SafeAreaProvider>
+    </Providers>
   );
 }

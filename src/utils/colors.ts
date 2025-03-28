@@ -1,57 +1,47 @@
 /**
- * Theme colors for Orthodox Daily App
- * These are used for components that need direct color values instead of className styling
+ * Single Theme colors for Orthodox Daily App (Dark Theme)
  */
 
-export const colors = {
-  // Main theme colors
-  primary: "#6366f1", // Indigo 500
-  accent: "#8b5cf6", // Purple 500
-  background: "#ffffff",
-  foreground: "#252638",
-  secondary: "#eef2ff",
-  secondaryForeground: "#252638",
-  muted: "#f8f9fc",
-  mutedForeground: "#6b7280",
-  border: "#e5e7eb",
-  destructive: "#ef4444",
-  destructiveForeground: "#fafafa",
+export const themeColors = {
+  // Base
+  background: "#000000", // Black
+  foreground: "#ffffff", // White
 
-  // Special calendar colors
-  calendarFeast: "#dbeafe", // Light blue
-  calendarMajorFeast: "#fee2e2", // Light red
-  calendarFast: "#f3e8ff", // Light purple
-  calendarStrictFast: "#fef2f2", // Lighter red
-  byzantineGold: "#f59e0b", // Amber 500
+  // Cards & Popovers
+  card: "#0d0d0d", // Very dark gray (hsl(240 5% 5%))
+  cardForeground: "#ffffff", // White
+  popover: "#1a1a1a", // Slightly lighter dark gray (hsl(240 5% 10%))
+  popoverForeground: "#ffffff", // White
+
+  // Primary: Byzantine Gold
+  primary: "#ffc107", // Adjusted gold (hsl(43 100% 50%))
+  primaryForeground: "#000000", // Black for contrast
+
+  // Accent: Deep Red
+  accent: "#941c1c", // Deep red (hsl(0 70% 35%))
+  accentForeground: "#ffffff", // White
+
+  // Secondary & Muted Grays
+  secondary: "#262626", // Dark Gray (hsl(240 5% 15%))
+  secondaryForeground: "#ffffff", // White
+  muted: "#404040", // Medium Dark Gray (hsl(240 5% 25%))
+  mutedForeground: "#cccccc", // Off-white/Light Gray (hsl(0 0% 80%))
+
+  // Destructive
+  destructive: "#dc2626", // Brighter red (hsl(0 70% 50%))
+  destructiveForeground: "#ffffff", // White
+
+  // Borders, Inputs, Rings
+  border: "#262626", // Dark Gray
+  input: "#262626", // Dark Gray
+  ring: "#ffc107", // Gold for focus rings
+
+  // Specific Colors
+  byzantineGold: "#ffc107", // Consistent Gold
+
+  // Calendar Colors (Adjusted for Dark Theme)
+  calendarFeast: "#1d4ed8", // Deeper Blue (hsl(210 100% 35%))
+  calendarMajorFeast: "#941c1c", // Deep Red (same as accent)
+  calendarFast: "#581c87", // Deeper Purple (hsl(260 84% 40%))
+  calendarStrictFast: "#dc2626", // Brighter Red (same as destructive)
 };
-
-export const darkColors = {
-  // Main theme colors in dark mode
-  primary: "#6366f1", // Keep primary consistent
-  accent: "#8b5cf6", // Keep accent consistent
-  background: "#252638",
-  foreground: "#f8f9fc",
-  secondary: "#374151",
-  secondaryForeground: "#f8f9fc",
-  muted: "#374151",
-  mutedForeground: "#9ca3af",
-  border: "#374151",
-  destructive: "#ef4444",
-  destructiveForeground: "#fafafa",
-
-  // Calendar colors in dark mode
-  calendarFeast: "#1e3a8a", // Darker blue
-  calendarMajorFeast: "#7f1d1d", // Darker red
-  calendarFast: "#5b21b6", // Darker purple
-  calendarStrictFast: "#991b1b", // Darker red
-  byzantineGold: "#b45309", // Darker amber
-};
-
-/**
- * Utility function to get theme colors based on the current color scheme
- * @param isDark Whether the current theme is dark mode
- * @returns The appropriate color palette
- */
-export function getThemeColors(isDark: boolean) {
-  return isDark ? darkColors : colors;
-}

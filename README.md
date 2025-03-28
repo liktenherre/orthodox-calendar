@@ -135,3 +135,9 @@ The interface uses the existing theme from the application, leveraging component
 - Button components
 
 To customize the appearance, modify the className strings which use NativeWind/Tailwind CSS classes.
+
+TODO:
+
+- fix fonts,
+- better header
+-

@@ -33,20 +33,23 @@ const ScreenLayout: React.FC<ScreenLayoutProps> = ({
         <View className={showHeaderGradient ? "" : "pt-6 pb-8 px-4"}>
           {showHeaderGradient ? (
             <LinearGradient
-              colors={[colors.primary, colors.accent]}
-              className="pt-6 pb-8 px-4 rounded-b-3xl"
+              colors={[colors.primary, "#A34726", "#1E1E1E"]}
+              locations={[0, 0.6, 1]}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              className="pt-8 pb-10 px-4 rounded-b-3xl shadow-lg"
             >
               {headerContent ? (
                 headerContent
               ) : (
                 <View className="items-center">
                   {title && (
-                    <H2 className="text-primary-foreground font-bold mb-2">
+                    <H2 className="text-primary-foreground font-bold mb-2 text-center">
                       {title}
                     </H2>
                   )}
                   {subtitle && (
-                    <P className="text-primary-foreground opacity-80">
+                    <P className="text-primary-foreground opacity-80 text-center">
                       {subtitle}
                     </P>
                   )}
@@ -59,9 +62,13 @@ const ScreenLayout: React.FC<ScreenLayoutProps> = ({
                 headerContent
               ) : (
                 <>
-                  {title && <H2 className="font-bold mb-2">{title}</H2>}
+                  {title && (
+                    <H2 className="font-bold mb-2 text-center">{title}</H2>
+                  )}
                   {subtitle && (
-                    <P className="text-muted-foreground">{subtitle}</P>
+                    <P className="text-muted-foreground text-center">
+                      {subtitle}
+                    </P>
                   )}
                 </>
               )}

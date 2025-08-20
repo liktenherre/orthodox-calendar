@@ -36,6 +36,15 @@
     },
     "ios": {
       "bundleIdentifier": "com.ludwigw.orthodoxcalendar"
-    }
+    },
+    "extra": {
+      "router": {
+        "origin": "https://orthodox-calendar.vercel.app"
+      },
+      "eas": {
+        "projectId": "ec04f324-e685-4cd9-866f-1ccc4e805e38"
+      }
+    },
+    "owner": "ludwigw"
   }
 }

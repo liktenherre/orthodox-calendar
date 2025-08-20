@@ -116,7 +116,7 @@ const TodayScreen = () => {
 
   // Default to gregorian calendar, can be changed in settings
   const [calendarType, setCalendarType] = useState<"gregorian" | "julian">(
-    "gregorian"
+    "gregorian",
   );
 
   // Fetch today's data from the Orthocal API via tRPC using suspense
@@ -137,7 +137,7 @@ const TodayScreen = () => {
       refetch();
       refetchImages();
       setCurrentImageIndex(0); // Reset to first image
-    }, [refetch, refetchImages])
+    }, [refetch, refetchImages]),
   );
 
   // Format date for display

@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "scripts": {
+    "update-ip": "./scripts/update-ip.sh",
     "start": "expo start --dev-client",
     "android": "expo run:android",
     "ios": "expo run:ios",

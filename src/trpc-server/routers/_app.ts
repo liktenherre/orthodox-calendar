@@ -48,14 +48,17 @@ const updateStreaks = async (): Promise<void> => {
     const today = format(new Date(), "yyyy-MM-dd");
 
     // Create a map for faster lookups
-    const recordsMap = records.reduce((acc, record) => {
-      const completedGoals = JSON.parse(record.completedGoals);
-      acc[record.date] = {
-        ...record,
-        completedGoals,
-      };
-      return acc;
-    }, {} as Record<string, any>);
+    const recordsMap = records.reduce(
+      (acc, record) => {
+        const completedGoals = JSON.parse(record.completedGoals);
+        acc[record.date] = {
+          ...record,
+          completedGoals,
+        };
+        return acc;
+      },
+      {} as Record<string, any>,
+    );
 
     // Reset completed status if it's a new day
     for (const goal of goals) {
@@ -112,13 +115,14 @@ export const appRouter = router({
     .input(
       z.object({
         calendar: z.enum(["gregorian", "julian"]).default("gregorian"),
-      })
+      }),
     )
     .query(async ({ input }) => {
       try {
         const response = await fetch(
-          `https://orthocal.info/api/${input.calendar}/`
+          `https://orthocal.info/api/${input.calendar}/`,
         );
+        console.log("Response:", response);
 
         if (!response.ok) {
           throw new Error(`API request failed with status ${response.status}`);
@@ -141,12 +145,12 @@ export const appRouter = router({
         year: z.number().min(1583).max(4099),
         month: z.number().min(1).max(12),
         day: z.number().min(1).max(31),
-      })
+      }),
     )
     .query(async ({ input }) => {
       try {
         const response = await fetch(
-          `https://orthocal.info/api/${input.calendar}/${input.year}/${input.month}/${input.day}/`
+          `https://orthocal.info/api/${input.calendar}/${input.year}/${input.month}/${input.day}/`,
         );
 
         if (!response.ok) {
@@ -168,12 +172,12 @@ export const appRouter = router({
         calendar: z.enum(["gregorian", "julian"]).default("gregorian"),
         year: z.number().min(1583).max(4099),
         month: z.number().min(1).max(12),
-      })
+      }),
     )
     .query(async ({ input }) => {
       try {
         const response = await fetch(
-          `https://orthocal.info/api/${input.calendar}/${input.year}/${input.month}/`
+          `https://orthocal.info/api/${input.calendar}/${input.year}/${input.month}/`,
         );
 
         if (!response.ok) {
@@ -195,13 +199,13 @@ export const appRouter = router({
       z.object({
         month: z.number().min(1).max(12),
         day: z.number().min(1).max(31),
-      })
+      }),
     )
     .query(async ({ input }) => {
       try {
         const images = await saintImageService.getSaintImagesForDay(
           input.month,
-          input.day
+          input.day,
         );
         return images;
       } catch (error) {
@@ -227,7 +231,7 @@ export const appRouter = router({
       z.object({
         name: z.string(),
         goal: z.string(),
-      })
+      }),
     )
     .mutation(async ({ input }) => {
       try {
@@ -253,7 +257,7 @@ export const appRouter = router({
       z.object({
         goalId: z.string(),
         completed: z.boolean(),
-      })
+      }),
     )
     .mutation(async ({ input }) => {
       try {
@@ -388,7 +392,7 @@ export const appRouter = router({
     .input(
       z.object({
         duration: z.number(), // Duration in seconds
-      })
+      }),
     )
     .mutation(async ({ input }) => {
       try {
@@ -433,7 +437,7 @@ export const appRouter = router({
       z.object({
         year: z.number().optional(),
         month: z.number().optional(),
-      })
+      }),
     )
     .query(async ({ input }) => {
       try {
@@ -482,13 +486,16 @@ export const appRouter = router({
         });
 
         // Convert array to record object with date as key and parse completedGoals
-        const recordsMap = records.reduce((acc, record) => {
-          acc[record.date] = {
-            ...record,
-            completedGoals: JSON.parse(record.completedGoals),
-          };
-          return acc;
-        }, {} as Record<string, any>);
+        const recordsMap = records.reduce(
+          (acc, record) => {
+            acc[record.date] = {
+              ...record,
+              completedGoals: JSON.parse(record.completedGoals),
+            };
+            return acc;
+          },
+          {} as Record<string, any>,
+        );
 
         return recordsMap;
       } catch (error) {

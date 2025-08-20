@@ -38,7 +38,7 @@ function Providers({ children }: { children: React.ReactNode }) {
       links: [
         httpBatchLink({
           transformer: superjson,
-          url: "http://localhost:8081/api/trpc",
+          url: `${process.env.EXPO_PUBLIC_API_URL}/api/trpc`,
         }),
       ],
     })

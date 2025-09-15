@@ -3,7 +3,8 @@ import { View, ScrollView, ActivityIndicator } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { format } from "date-fns";
-import { trpc } from "@/utils/trpc";
+import { useQuery, useAction } from "convex/react";
+import { api } from "../../convex/_generated/api";
 import { useThemeColors } from "@/utils/useThemeColors";
 import { H2, H3, P, Small, Muted } from "@/components/ui/typography";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,28 +19,46 @@ const DayDetailScreen = () => {
   // Format the date for display
   const formattedDate = format(
     new Date(`${year}-${month}-${day}`),
-    "MMMM d, yyyy"
+    "MMMM d, yyyy",
   );
 
-  // Fetch calendar data
-  const { data: dayData, isLoading: isCalendarLoading } =
-    trpc.getCalendarDay.useQuery({
-      calendar: (calendar as "gregorian" | "julian") || "gregorian",
-      year: parseInt(year as string),
-      month: parseInt(month as string),
-      day: parseInt(day as string),
-    });
+  // Action for fetching calendar data
+  const getCalendarDay = useAction(api.orthocalApi.getCalendarDay);
+  const [dayData, setDayData] = useState<any>(null);
+  const [isCalendarLoading, setIsCalendarLoading] = useState(true);
+
+  // Fetch calendar data when component mounts
+  React.useEffect(() => {
+    const fetchDayData = async () => {
+      try {
+        setIsCalendarLoading(true);
+        const data = await getCalendarDay({
+          calendar: (calendar as "gregorian" | "julian") || "gregorian",
+          year: parseInt(year as string),
+          month: parseInt(month as string),
+          day: parseInt(day as string),
+        });
+        setDayData(data);
+      } catch (error) {
+        console.error("Error fetching calendar day data:", error);
+      } finally {
+        setIsCalendarLoading(false);
+      }
+    };
+
+    fetchDayData();
+  }, [calendar, year, month, day, getCalendarDay]);
 
   // Create date string for prayer records lookup
   const dateString = `${year}-${String(month).padStart(2, "0")}-${String(
-    day
+    day,
   ).padStart(2, "0")}`;
 
   // Fetch prayer records
-  const { data: prayerRecordsData } = trpc.getPrayerRecords.useQuery({});
+  const prayerRecordsData = useQuery(api.prayer.getPrayerRecords, {});
 
   // Get prayer goals
-  const { data: prayerGoals } = trpc.getPrayerGoals.useQuery();
+  const prayerGoals = useQuery(api.prayer.getPrayerGoals);
 
   // Extract the prayer record for this day
   const [prayerRecord, setPrayerRecord] = useState<PrayerRecord | null>(null);
@@ -57,7 +76,7 @@ const DayDetailScreen = () => {
         prayerRecordsData[dateString].completedGoals.length > 0
       ) {
         const completed = prayerGoals.filter((goal) =>
-          prayerRecordsData[dateString].completedGoals.includes(goal.id)
+          prayerRecordsData[dateString].completedGoals.includes(goal.id),
         );
         setCompletedGoalsList(completed);
       }

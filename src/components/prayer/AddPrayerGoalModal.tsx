@@ -4,33 +4,39 @@ import { useThemeColors } from "@/utils/useThemeColors";
 import { P, H3 } from "@/components/ui/typography";
 import { Button } from "@/components/ui/button";
 import { Ionicons } from "@expo/vector-icons";
+import { useMutation } from "convex/react";
+import { api } from "../../../convex/_generated/api";
 
 // Modal for adding a new prayer goal
 const AddPrayerGoalModal = ({
   visible,
   onClose,
-  onAdd,
 }: {
   visible: boolean;
   onClose: () => void;
-  onAdd: (name: string, goal: string) => void;
 }) => {
   const [name, setName] = useState("");
   const [goal, setGoal] = useState("Daily");
   const colors = useThemeColors();
+  const addGoal = useMutation(api.prayer.addPrayerGoal);
 
   const goalOptions = ["Daily", "Weekly", "Monthly", "Custom"];
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
     if (name.trim() === "") {
       Alert.alert("Error", "Please enter a prayer name");
       return;
     }
 
-    onAdd(name, goal);
-    setName("");
-    setGoal("Daily");
-    onClose();
+    try {
+      await addGoal({ name: name.trim(), goal });
+      setName("");
+      setGoal("Daily");
+      onClose();
+    } catch (error) {
+      console.error("Error adding prayer goal:", error);
+      Alert.alert("Error", "Failed to add prayer goal");
+    }
   };
 
   return (

@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from "react";
 import { View, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { trpc } from "@/utils/trpc";
+import { useQuery, useAction } from "convex/react";
+import { api } from "../../../convex/_generated/api";
 import { useFocusEffect } from "@react-navigation/native";
 import {
   format,
@@ -40,7 +41,7 @@ const CalendarScreen = () => {
 
   // Default to gregorian calendar, can be changed in settings
   const [calendarType, setCalendarType] = useState<"gregorian" | "julian">(
-    "gregorian"
+    "gregorian",
   );
 
   // Current date state
@@ -48,23 +49,51 @@ const CalendarScreen = () => {
   const currentYear = getYear(currentDate);
   const currentMonth = getMonth(currentDate) + 1; // API uses 1-12 for months
 
-  // Fetch monthly calendar data using suspense
-  const [monthData, { refetch }] = trpc.getCalendarMonth.useSuspenseQuery({
-    calendar: calendarType,
-    year: currentYear,
-    month: currentMonth,
-  });
+  // Action for fetching external calendar data
+  const getCalendarMonth = useAction(api.orthocalApi.getCalendarMonth);
+  const [monthData, setMonthData] = useState<DaySchemaLite[] | null>(null);
+
+  // Fetch monthly calendar data when parameters change
+  React.useEffect(() => {
+    const fetchMonthData = async () => {
+      try {
+        const data = await getCalendarMonth({
+          calendar: calendarType,
+          year: currentYear,
+          month: currentMonth,
+        });
+        setMonthData(data);
+      } catch (error) {
+        console.error("Error fetching calendar month data:", error);
+      }
+    };
+
+    fetchMonthData();
+  }, [calendarType, currentYear, currentMonth, getCalendarMonth]);
 
   // Fetch prayer records for the current month
-  const [prayerRecords] = trpc.getPrayerRecords.useSuspenseQuery({
+  const prayerRecords = useQuery(api.prayer.getPrayerRecords, {
     year: currentYear,
     month: currentMonth,
   });
 
   useFocusEffect(
     React.useCallback(() => {
-      refetch();
-    }, [refetch])
+      // Refetch calendar data when screen comes into focus
+      const fetchMonthData = async () => {
+        try {
+          const data = await getCalendarMonth({
+            calendar: calendarType,
+            year: currentYear,
+            month: currentMonth,
+          });
+          setMonthData(data);
+        } catch (error) {
+          console.error("Error fetching calendar month data:", error);
+        }
+      };
+      fetchMonthData();
+    }, [calendarType, currentYear, currentMonth, getCalendarMonth]),
   );
 
   // Get color for day type
@@ -110,7 +139,7 @@ const CalendarScreen = () => {
 
     const dateString = `${currentYear}-${String(currentMonth).padStart(
       2,
-      "0"
+      "0",
     )}-${String(day).padStart(2, "0")}`;
     return !!prayerRecords[dateString];
   };
@@ -121,7 +150,7 @@ const CalendarScreen = () => {
 
     const dateString = `${currentYear}-${String(currentMonth).padStart(
       2,
-      "0"
+      "0",
     )}-${String(day).padStart(2, "0")}`;
     const record = prayerRecords[dateString];
     return record ? record.totalPrayerTime : 0;
@@ -338,7 +367,7 @@ const CalendarScreen = () => {
                     {(() => {
                       const totalSeconds = Object.values(prayerRecords).reduce(
                         (total, record) => total + record.totalPrayerTime,
-                        0
+                        0,
                       );
                       const hours = Math.floor(totalSeconds / 3600);
                       const minutes = Math.floor((totalSeconds % 3600) / 60);
@@ -354,7 +383,7 @@ const CalendarScreen = () => {
                         100,
                         (Object.keys(prayerRecords).length /
                           getDaysInMonth(currentDate)) *
-                          100
+                          100,
                       )}%`,
                     }}
                   />

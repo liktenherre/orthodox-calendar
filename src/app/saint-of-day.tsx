@@ -10,7 +10,6 @@ import {
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { trpc } from "@/utils/trpc";
 import { format } from "date-fns";
 
 import { P, Muted } from "@/components/ui/typography";
@@ -90,7 +89,7 @@ const SaintOfDayScreen = () => {
               <P className="text-white text-sm">
                 {format(
                   new Date(2024, parseInt(month) - 1, parseInt(day)),
-                  "MMMM do"
+                  "MMMM do",
                 )}
               </P>
               <P className="text-white text-3xl font-bold">{saint}</P>

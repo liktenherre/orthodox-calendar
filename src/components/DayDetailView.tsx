@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -8,7 +8,8 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { trpc } from "@/utils/trpc";
+import { useAction } from "convex/react";
+import { api } from "~/convex/_generated/api";
 import { format } from "date-fns";
 import { DaySchema } from "@/types/orthocal-api";
 import { useThemeColors } from "@/utils/useThemeColors";
@@ -33,19 +34,48 @@ const DayDetailView: React.FC<DayDetailViewProps> = ({
 }) => {
   const colors = useThemeColors();
 
-  // Only fetch when year/month/day are valid and modal is visible
-  const shouldFetch = isVisible && year > 0 && month > 0 && day > 0;
+  // State for manual data management since actions don't auto-fetch
+  const [dayData, setDayData] = useState<DaySchema | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isError, setIsError] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
 
-  // Only set the input if we should fetch, otherwise pass undefined
-  const input = shouldFetch ? { calendar, year, month, day } : undefined;
+  // Action for fetching calendar data
+  const getCalendarDay = useAction(api.orthocalApi.getCalendarDay);
 
-  // Fetch detailed data for this specific day
-  const {
-    data: dayData,
-    isLoading,
-    isError,
-    error,
-  } = trpc.getCalendarDay.useQuery(input);
+  // Fetch calendar data when component mounts or dependencies change
+  useEffect(() => {
+    const fetchDayData = async () => {
+      // Only fetch when year/month/day are valid and modal is visible
+      const shouldFetch = isVisible && year > 0 && month > 0 && day > 0;
+      if (!shouldFetch) return;
+
+      try {
+        setIsLoading(true);
+        setIsError(false);
+        setError(null);
+        const data = await getCalendarDay({
+          calendar,
+          year,
+          month,
+          day,
+        });
+        setDayData(data);
+      } catch (err) {
+        console.error("Error fetching calendar day data:", err);
+        setIsError(true);
+        setError(
+          err instanceof Error
+            ? err
+            : new Error("Failed to fetch calendar data"),
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchDayData();
+  }, [isVisible, calendar, year, month, day, getCalendarDay]);
 
   // Format date for display
   const formatDateString = () => {

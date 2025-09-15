@@ -1,12 +1,9 @@
-import superjson from "superjson";
-import { trpc } from "@/utils/trpc";
+import { ConvexProvider, ConvexReactClient } from "convex/react";
 import {
   DarkTheme,
   ThemeProvider as NavThemeProvider,
 } from "@react-navigation/native";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { httpBatchLink } from "@trpc/client";
-import React, { useState } from "react";
+import React from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -31,29 +28,19 @@ export const NAV_THEME = {
 const theme = DarkTheme;
 theme.colors = NAV_THEME.dark;
 
-function Providers({ children }: { children: React.ReactNode }) {
-  const [queryClient] = useState(() => new QueryClient());
-  const [trpcClient] = useState(() =>
-    trpc.createClient({
-      links: [
-        httpBatchLink({
-          transformer: superjson,
-          url: `${process.env.EXPO_PUBLIC_API_URL}/api/trpc`,
-        }),
-      ],
-    })
-  );
+const convex = new ConvexReactClient(
+  process.env.EXPO_PUBLIC_CONVEX_URL as string,
+);
 
+function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <trpc.Provider client={trpcClient} queryClient={queryClient}>
-      <QueryClientProvider client={queryClient}>
-        <GestureHandlerRootView style={{ flex: 1 }}>
-          <SafeAreaProvider>
-            <NavThemeProvider value={theme}>{children}</NavThemeProvider>
-          </SafeAreaProvider>
-        </GestureHandlerRootView>
-      </QueryClientProvider>
-    </trpc.Provider>
+    <ConvexProvider client={convex}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <SafeAreaProvider>
+          <NavThemeProvider value={theme}>{children}</NavThemeProvider>
+        </SafeAreaProvider>
+      </GestureHandlerRootView>
+    </ConvexProvider>
   );
 }
 

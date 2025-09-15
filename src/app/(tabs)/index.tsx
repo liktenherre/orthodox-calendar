@@ -2,7 +2,8 @@ import React, { useState, useEffect } from "react";
 import { View, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
-import { trpc } from "@/utils/trpc";
+import { useQuery, useAction } from "convex/react";
+import { api } from "../../../convex/_generated/api";
 import { format } from "date-fns";
 import { DaySchema } from "@/types/orthocal-api";
 import { useThemeColors } from "@/utils/useThemeColors";
@@ -119,25 +120,49 @@ const TodayScreen = () => {
     "gregorian",
   );
 
-  // Fetch today's data from the Orthocal API via tRPC using suspense
-  const [todayData, { refetch }] = trpc.getTodayCalendar.useSuspenseQuery({
-    calendar: calendarType,
-  });
+  // Actions for fetching external API data
+  const getTodayCalendar = useAction(api.orthocalApi.getTodayCalendar);
+  const [todayData, setTodayData] = useState<DaySchema | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  // Fetch saint images for today's date using tRPC
-  const [saintImages, { refetch: refetchImages }] =
-    trpc.getSaintImages.useSuspenseQuery({
-      month: todayData?.month || new Date().getMonth() + 1,
-      day: todayData?.day || new Date().getDate(),
-    });
+  // Fetch today's data when component mounts or calendar type changes
+  useEffect(() => {
+    const fetchTodayData = async () => {
+      try {
+        setLoading(true);
+        const data = await getTodayCalendar({ calendar: calendarType });
+        setTodayData(data);
+      } catch (error) {
+        console.error("Error fetching today's calendar data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTodayData();
+  }, [calendarType, getTodayCalendar]);
+
+  // Fetch saint images for today's date using Convex
+  const currentDate = new Date();
+  const saintImages = useQuery(api.saintImages.getSaintImages, {
+    month: currentDate.getMonth() + 1,
+    day: currentDate.getDate(),
+  });
 
   useFocusEffect(
     React.useCallback(() => {
-      // Refetch data when screen comes into focus
-      refetch();
-      refetchImages();
-      setCurrentImageIndex(0); // Reset to first image
-    }, [refetch, refetchImages]),
+      // Reset to first image and refetch data when screen comes into focus
+      setCurrentImageIndex(0);
+      const fetchTodayData = async () => {
+        try {
+          const data = await getTodayCalendar({ calendar: calendarType });
+          setTodayData(data);
+        } catch (error) {
+          console.error("Error fetching today's calendar data:", error);
+        }
+      };
+      fetchTodayData();
+    }, [calendarType, getTodayCalendar]),
   );
 
   // Format date for display
